@@ -46,7 +46,7 @@ func LoadConfig(filePath string) (*Config, error) {
 func defaultConfig() *Config {
 	return &Config{
 		App: AppConfig{
-			Environment:      "local",
+			Environment:     "local",
 			ShutdownTimeout: 15 * time.Second,
 		},
 		Http: HttpConfig{
@@ -78,7 +78,7 @@ func defaultConfig() *Config {
 		Redis: RedisConfig{
 			PoolSize:     10,
 			MinIdleConns: 2,
-			DialTimeOut:  5 * time.Second,
+			DialTimeout:  5 * time.Second,
 			ReadTimeout:  3 * time.Second,
 			WriteTimeout: 3 * time.Second,
 			CacheTTL:     10 * time.Minute,
@@ -122,9 +122,15 @@ func appEnvOverrides(cfg *Config) error {
 	e.str("HTTP_ADDRESS", &cfg.Http.Address)
 	e.str("GRPC_ADDRESS", &cfg.GRPC.Address)
 
-	// database
+	// Database pool settings
 	e.str("DB_DRIVER", &cfg.Database.Driver)
-	e.str("DB_DNS", &cfg.Database.DSN)
+	e.str("DB_DSN", &cfg.Database.DSN)
+	e.integer("DB_MAX_OPEN_CONNS", &cfg.Database.MaxOpenConns)
+	e.integer("DB_MAX_IDLE_CONNS", &cfg.Database.MaxIdleConns)
+	e.duration("DB_CONN_MAX_LIFETIME", &cfg.Database.ConnMaxLifetime)
+	e.duration("DB_CONN_MAX_IDLE_TIME", &cfg.Database.ConnMaxIdleTime)
+	e.duration("DB_CONNECT_TIMEOUT", &cfg.Database.ConnectTimeout)
+	e.duration("DB_QUERY_TIMEOUT", &cfg.Database.QueryTimeout)
 
 	// redis
 	e.str("REDIS_ADDRESS", &cfg.Redis.Address)
@@ -132,6 +138,11 @@ func appEnvOverrides(cfg *Config) error {
 	e.str("REDIS_PASSWORD", &cfg.Redis.Password)
 	e.integer("REDIS_DB", &cfg.Redis.DB)
 	e.duration("REDIS_CACHE_TTL", &cfg.Redis.CacheTTL)
+	e.integer("REDIS_POOL_SIZE", &cfg.Redis.PoolSize)
+	e.integer("REDIS_MIN_IDLE_CONNS", &cfg.Redis.MinIdleConns)
+	e.duration("REDIS_DIAL_TIMEOUT", &cfg.Redis.DialTimeout)
+	e.duration("REDIS_READ_TIMEOUT", &cfg.Redis.ReadTimeout)
+	e.duration("REDIS_WRITE_TIMEOUT", &cfg.Redis.WriteTimeout)
 
 	//Kafka
 	e.list("KAFKA_BROKERS", &cfg.Kafka.Brokers)

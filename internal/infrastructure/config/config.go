@@ -34,9 +34,9 @@ type HttpConfig struct {
 	ReadHeaderTimeout time.Duration `yaml:"read_header_timeout"`
 	WriteTimeout      time.Duration `yaml:"write_timeout"`
 	IdleTimeout       time.Duration `yaml:"idle_timeout"`
-	MaxHeaderBytes    int           `yaml:"max_header_bytes"`   // Kích thước header tối đa
-	MaxBodyBytes      int64         `yaml:"max_body_bytes"`     // Kích thước body request tối đa
-	EnableSwagger     bool          `yaml:"enable_compression"` // Chỉ nên bật ở dev/staging
+	MaxHeaderBytes    int           `yaml:"max_header_bytes"` // Kích thước header tối đa
+	MaxBodyBytes      int64         `yaml:"max_body_bytes"`   // Kích thước body request tối đa
+	EnableSwagger     bool          `yaml:"enable_swagger"`   // Chỉ nên bật ở dev/staging
 }
 
 type CORS_Config struct {
@@ -49,25 +49,25 @@ type CORS_Config struct {
 }
 
 type DatabaseConfig struct {
-	Driver string `yaml:"driver"` // Postgres, MySQL, SQLite, ...
-
-	DSN string `yaml:"dsn"` // Data Source Name, ví dụ: "user:password@tcp(localhost:3306)/dbname"
-
+	Driver          string        `yaml:"driver"`             // Postgres, MySQL, SQLite, ...
+	DSN             string        `yaml:"dsn"`                // Data Source Name, ví dụ: "user:password@tcp(localhost:3306)/dbname"
 	ConnMaxLifetime time.Duration `yaml:"conn_max_lifetime"`  // Thời gian sống tối đa của một kết nối
 	ConnMaxIdleTime time.Duration `yaml:"conn_max_idle_time"` // Thời gian tối đa mà một kết nối có thể nhàn rỗi trước khi bị đóng
 	ConnectTimeout  time.Duration `yaml:"connect_timeout"`    // Thời gian chờ kết nối cơ sở dữ liệu
-	MaxOpenConns    int           `yaml:"max_open_conns"`     // Số lượng kết nối tối đa mở ra
-	MaxIdleConns    int           `yaml:"max_idle_conns"`     // Số lượng kết nối tối đa nhàn rỗi
-	MaxLifetime     time.Duration `yaml:"max_lifetime"`       // Thời gian sống tối đa của một kết nối
-	QueryTimeout    time.Duration `yaml:"query_timeout"`      // Thời gian chờ tối đa cho một truy vấn cơ sở dữ liệu
+
+	MaxLifetime  time.Duration `yaml:"max_lifetime"`  // Thời gian sống tối đa của một kết nối
+	QueryTimeout time.Duration `yaml:"query_timeout"` // Thời gian chờ tối đa cho một truy vấn cơ sở dữ liệu
+
+	MaxOpenConns int `yaml:"max_open_conns"` // Số lượng kết nối tối đa mở ra
+	MaxIdleConns int `yaml:"max_idle_conns"` // Số lượng kết nối tối đa nhàn rỗi
 
 	LogQueries bool            `yaml:"log_queries"` // Bật/tắt ghi log các truy vấn cơ sở dữ liệu (true/false)
 	Migration  MigrationConfig `yaml:"migration"`   // Cấu hình migration cơ sở dữ liệu
 }
 
 type MigrationConfig struct {
-	Enable bool   `yaml:"enable"` // Bật/tắt migration tự động (true/false)
-	Dir    string `yaml:"dir"`    // Thư mục chứa các file migration (ví dụ: "./migrations")
+	Enable bool   `yaml:"enabled"` // Bật/tắt migration tự động (true/false)
+	Dir    string `yaml:"dir"`     // Thư mục chứa các file migration (ví dụ: "./migrations")
 }
 
 type RedisConfig struct {
@@ -82,7 +82,7 @@ type RedisConfig struct {
 	CacheTTL     time.Duration `yaml:"cache_ttl"`      // Thời gian sống của cache trong Redis
 	WriteTimeout time.Duration `yaml:"write_timeout"`  // Thời gian chờ ghi dữ liệu vào Redis
 	ReadTimeout  time.Duration `yaml:"read_timeout"`   // Thời gian chờ đọc dữ liệu từ Redis
-	DialTimeOut  time.Duration `yaml:"dial_timeout"`   // Thời gian chờ khi kết nối đến Redis
+	DialTimeout  time.Duration `yaml:"dial_timeout"`   // Thời gian chờ khi kết nối đến Redis
 	KeyPrefix    string        `yaml:"key_prefix"`     // Tiền tố cho các khóa
 
 	TLS TLSConfig `yaml:"tls"` // Cấu hình TLS cho Redis
@@ -105,7 +105,7 @@ type KafkaConfig struct {
 
 	UserTopic     string `yaml:"user_topic"`   // Tên topic cho người dùng (ví dụ: "user-topic")
 	DLQTopic      string `yaml:"dlq_topic"`    // Tên topic cho Dead Letter Queue (ví dụ: "dlq-topic")
-	WorkerGroupID string `yaml:"worker_group"` // Tên nhóm worker (ví dụ: "worker-group")
+	WorkerGroupID string `yaml:"worker_group_id"` // Tên nhóm worker (ví dụ: "worker-group")
 
 	Producer KafkaProducerConfig `yaml:"producer"` // Cấu hình producer Kafka
 	Consumer KafkaConsumerConfig `yaml:"consumer"` // Cấu hình consumer Kafka
@@ -155,14 +155,14 @@ type LogConfig struct {
 }
 
 type AuthConfig struct {
-	JWTSecret          string        `yaml:"jwt_secret"`           // Bí mật JWT để ký và xác thực token
-	Issuer             string        `yaml:"issuer"`               // Tên nhà phát hành token JWT
-	AccessTokenExpiry  time.Duration `yaml:"access_token_expiry"`  // Th
-	RefreshTokenExpiry time.Duration `yaml:"refresh_token_expiry"` // Thời gian hết hạn của token làm mới
+	JWTSecret          string        `yaml:"jwt_secret"`        // Bí mật JWT để ký và xác thực token
+	Issuer             string        `yaml:"issuer"`            // Tên nhà phát hành token JWT
+	AccessTokenExpiry  time.Duration `yaml:"access_token_ttl"`  // Th
+	RefreshTokenExpiry time.Duration `yaml:"refresh_token_ttl"` // Thời gian hết hạn của token làm mới
 }
 
 type RateLimitConfig struct {
-	Enabled           bool `yaml:"enable"`              // Bật/tắt giới hạn tốc độ (true/false)
+	Enabled           bool `yaml:"enabled"`              // Bật/tắt giới hạn tốc độ (true/false)
 	RequestsPerSecond int  `yaml:"requests_per_second"` // Số lượng yêu cầu tối đa mỗi giây
 	BurstSize         int  `yaml:"burst_size"`          // Kích thước bùng nổ (số lượng yêu cầu tối đa có thể được xử lý trong một khoảng thời gian ngắn)
 }
@@ -171,6 +171,6 @@ type TelemetryConfig struct {
 	MetricsEnabled bool    `yaml:"metrics_enabled"` // Bật/tắt thu thập số liệu (true/false)
 	MetricsPath    string  `yaml:"metrics_path"`    // Đường dẫn để truy cập số liệu (ví dụ: "/metrics")
 	TracingEnabled bool    `yaml:"tracing_enabled"` // Bật/tắt theo dõi (true/false)
-	OTLEndpoint    string  `yaml:"otel_endpoint"`   // Điểm cuối của OpenTelemetry (ví dụ: "http://localhost:4317")
+	OTLEndpoint    string  `yaml:"otlp_endpoint"`   // Điểm cuối của OpenTelemetry (ví dụ: "http://localhost:4317")
 	SampleRate     float64 `yaml:"sample_rate"`     // Tỷ lệ mẫu cho theo dõi (ví dụ: 0.1 cho 10% các yêu cầu được theo dõi)
 }

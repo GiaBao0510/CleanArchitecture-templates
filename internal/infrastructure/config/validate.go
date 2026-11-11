@@ -58,6 +58,21 @@ func (c *Config) Validate() error {
 	if c.Database.MaxIdleConns > c.Database.MaxOpenConns {
 		add("database.max_idle_conns must not exceed max_open_conns")
 	}
+	if c.Database.MaxIdleConns < 0 {
+		add("database.max_idle_conns must be >= 0")
+	}
+	if c.Database.ConnMaxLifetime <= 0 {
+		add("database.conn_max_lifetime must be > 0")
+	}
+	if c.Database.ConnMaxIdleTime <= 0 {
+		add("database.conn_max_idle_time must be > 0")
+	}
+	if c.Database.ConnectTimeout <= 0 {
+		add("database.connect_timeout must be > 0")
+	}
+	if c.Database.QueryTimeout <= 0 {
+		add("database.query_timeout must be > 0")
+	}
 
 	// Redis
 	if c.Redis.Address == "" {
@@ -68,6 +83,15 @@ func (c *Config) Validate() error {
 	}
 	if c.Redis.DB < 0 {
 		add("redis.db must be >= 0")
+	}
+	if c.Redis.PoolSize <= 0 {
+		add("redis.pool_size must be > 0")
+	}
+	if c.Redis.MinIdleConns < 0 || c.Redis.MinIdleConns > c.Redis.PoolSize {
+		add("redis.min_idle_conns must be >= 0 and <= pool_size")
+	}
+	if c.Redis.DialTimeout <= 0 || c.Redis.ReadTimeout <= 0 || c.Redis.WriteTimeout <= 0 {
+		add("redis dial_timeout, read_timeout and write_timeout must be > 0")
 	}
 
 	// Kafka

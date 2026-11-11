@@ -12,6 +12,11 @@ func NewPostgresDB(
 	ctx context.Context, 
 	cfg *config.DatabaseConfig,
 ) (*pgxpool.Pool, error) {
+
+	// Tạo context riêng để quản lý thời gian kết nối đến cơ sở dữ liệu
+	connectCTX, cancel := context.WithTimeout(ctx, cfg.ConnectTimeout)
+	defer cancel()
+
 	poolConfig, err := pgxpool.ParseConfig(cfg.DSN) // Thực hiên phân tích DSN để tạo cấu hình kết nối
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse DSN: %w", err)
@@ -19,16 +24,18 @@ func NewPostgresDB(
 
 	// Cấu hình các tham số kết nối từ cấu hình
 	poolConfig.MaxConns = int32(cfg.MaxOpenConns)
+	poolConfig.MinConns = int32(cfg.MaxIdleConns)
 	poolConfig.MaxConnLifetime = cfg.MaxLifetime
 	poolConfig.MaxConnIdleTime = cfg.ConnMaxIdleTime
+	poolConfig.ConnConfig.ConnectTimeout = cfg.ConnectTimeout
 	
 	// Tạo một pool kết nối mới với cấu hình đã phân tích
-	pool, err := pgxpool.NewWithConfig(ctx, poolConfig)
+	pool, err := pgxpool.NewWithConfig(connectCTX, poolConfig)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create connection pool: %w", err)
 	}
 
-	if err := pool.Ping(ctx); err != nil {
+	if err := pool.Ping(connectCTX); err != nil {
 		pool.Close()
 		return nil, fmt.Errorf("Ping database failed: %w", err)
 	}

@@ -35,7 +35,8 @@ grpc:
 database:
   driver: postgres
   # DSN dev cục bộ; môi trường khác phải ghi đè bằng biến DB_DSN
-  dsn: postgres://app:app_password@localhost:5432/appdb?sslmode=disable
+  dsn: postgres://appuser:app_password@localhost:5432/appdb?sslmode=disable # cho postgres
+  #dsn: "appuser:apppassword@tcp(localhost:3306)/appdb?charset=utf8mb4&parseTime=true" #cho mysql
   max_open_conns: 20
   max_idle_conns: 5
   conn_max_lifetime: 30m
@@ -97,7 +98,7 @@ auth:
 rate_limit:
   enabled: false
   requests_per_second: 100
-  burst: 200
+  burst_size: 200
 
 telemetry:
   metrics_enabled: true
