@@ -5,6 +5,7 @@ import (
 
 	queries "github.com/GiaBao0510/CleanArchitecture-templates/gen/sqlc/postgres"
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
+	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
 	"github.com/GiaBao0510/CleanArchitecture-templates/pkg/utils"
 	"github.com/google/uuid"
 
@@ -12,15 +13,15 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type Repository struct {
+type UserRepository struct {
 	q *queries.Queries
 }
 
-func NewRepository(pool *pgxpool.Pool) *Repository {
-	return &Repository{q:queries.New(pool)}
+func NewUserRepository(pool *pgxpool.Pool) *UserRepository {
+	return &UserRepository{q:queries.New(pool)}
 }
 
-func (r *Repository) Create(ctx context.Context, u *domain.User) error {
+func (r *UserRepository) Create(ctx context.Context, u *domain.User) error {
 	
 	// Generate a new UUID for the user
 	uuid := uuid.NewString()
@@ -36,7 +37,7 @@ func (r *Repository) Create(ctx context.Context, u *domain.User) error {
 	}))
 
 }
-func (r *Repository) GetByID(ctx context.Context, id uuid.UUID) (*domain.User, error) {
+func (r *UserRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.User, error) {
 	
 	// Convert the UUID to a PostgreSQL-compatible format
 	pgID := toPostgresUUID(id)
@@ -62,7 +63,7 @@ func (r *Repository) GetByID(ctx context.Context, id uuid.UUID) (*domain.User, e
 	}, nil
 }
 
-func (r *Repository) GetByEmail(ctx context.Context, email string) (*domain.User, error){
+func (r *UserRepository) GetByEmail(ctx context.Context, email string) (*domain.User, error){
 	row, err := r.q.GetUserByEmail(ctx, email)
 	if err != nil {
 		return nil, mapError(err)
@@ -82,7 +83,7 @@ func (r *Repository) GetByEmail(ctx context.Context, email string) (*domain.User
 	}, nil
 }
 
-func (r *Repository) List(ctx context.Context, limit, offset int32) ([]*domain.User, error){
+func (r *UserRepository) List(ctx context.Context, limit, offset int32) ([]*domain.User, error){
 	rows, err := r.q.ListUsers(ctx, queries.ListUsersParams{
 		Limit: limit,
 		Offset: offset,
@@ -105,7 +106,7 @@ func (r *Repository) List(ctx context.Context, limit, offset int32) ([]*domain.U
 	return users, nil
 }
 
-func (r *Repository) Update(ctx context.Context, u *domain.User) error{ 
+func (r *UserRepository) Update(ctx context.Context, u *domain.User) error{ 
 	id := toPostgresUUID(u.ID)
 	
 	n, err := r.q.UpdateUser(ctx, queries.UpdateUserParams{
@@ -119,14 +120,14 @@ func (r *Repository) Update(ctx context.Context, u *domain.User) error{
 	}
 
 	if n == 0 {
-		return domain.ErrNotFound
+		return domainErr.ErrNotFound
 	}
 
 	// Update the user in the database using the generated SQL query
 	return nil
 }
 
-func (r *Repository) Delete(ctx context.Context, id uuid.UUID) error{
+func (r *UserRepository) Delete(ctx context.Context, id uuid.UUID) error{
 	pgID := toPostgresUUID(id)
 	
 	n, err := r.q.DeleteUser(ctx, pgID)
@@ -135,7 +136,7 @@ func (r *Repository) Delete(ctx context.Context, id uuid.UUID) error{
 	}
 
 	if n == 0 {
-		return domain.ErrNotFound
+		return domainErr.ErrNotFound
 	}
 
 	return nil

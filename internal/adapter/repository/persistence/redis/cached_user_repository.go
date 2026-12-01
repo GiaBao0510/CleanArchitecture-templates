@@ -5,17 +5,18 @@ import (
 	"errors"
 
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
+	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
 	usecase "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/user"
 	"github.com/google/uuid"
 )
 
 type CachedUserRepository struct {
-	next usecase.UserRepository
+	next usecase.Repository
 	cache *UserCache
 }
 
 func NewCachedUserRepository(
-	next usecase.UserRepository,
+	next usecase.Repository,
 	cache *UserCache,
 ) *CachedUserRepository {
 	return &CachedUserRepository{next: next, cache: cache}
@@ -70,7 +71,7 @@ func (r *CachedUserRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	}
 
 	err := r.cache.Delete(ctx, id.String())
-	if errors.Is(err, domain.ErrNotFound) {
+	if errors.Is(err, domainErr.ErrNotFound) {
 		return nil
 	}
 

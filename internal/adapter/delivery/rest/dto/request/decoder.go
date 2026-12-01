@@ -10,8 +10,7 @@ import (
 
 const MaxBodySize int64 = 1 << 20 // 1Mb
 
-// DecodeJSON giải mã đúng một JSON object.
-// T là kiểu request DTO của từng feature.
+// DecodeJSON giải mã đúng một JSON object. T là kiểu request DTO của từng feature.
 func DecodeJSON[T any](
 	w http.ResponseWriter,
 	r *http.Request,

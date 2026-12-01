@@ -3,7 +3,7 @@ package user
 import (
 	"errors"
 
-	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
+	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/apperror"
 )
 
@@ -15,23 +15,23 @@ func mapError(err error) error {
 	}
 
 	switch {
-	case errors.Is(err, domain.ErrInvalidID),
-		errors.Is(err, domain.ErrInvalidName),
-		errors.Is(err, domain.ErrInvalidEmail):
+	case errors.Is(err, domainErr.ErrInvalidID),
+		errors.Is(err, domainErr.ErrInvalidName),
+		errors.Is(err, domainErr.ErrInvalidEmail):
 		return apperror.New(
 			apperror.Invalid,
 			err.Error(),
 			err,
 		)
 
-	case errors.Is(err, domain.ErrNotFound):
+	case errors.Is(err, domainErr.ErrNotFound):
 		return apperror.New(
 			apperror.NotFound,
 			"user not found",
 			err,
 		)
 
-	case errors.Is(err, domain.ErrEmailIsAlreadyUsed):
+	case errors.Is(err, domainErr.ErrEmailIsAlreadyUsed):
 		return apperror.New(
 			apperror.Conflict,
 			"email already exists",

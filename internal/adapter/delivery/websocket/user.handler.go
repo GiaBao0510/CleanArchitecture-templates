@@ -10,7 +10,7 @@ import (
 	"github.com/coder/websocket"
 )
 
-type Handler struct{
+type Handler struct{ 
 	hub *Hub
 }
 
@@ -18,7 +18,7 @@ func NewHandler(hub *Hub) *Handler{
 	return &Handler{hub: hub}
 }
 
-func(h *Handler) ServerHTTP(w http.ResponseWriter, r *http.Request) {
+func(h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{
 		// Configure OriginPatterns for trusted frontend origins
 		// when deploying across origins.

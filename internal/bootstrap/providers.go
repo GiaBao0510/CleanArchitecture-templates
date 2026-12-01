@@ -3,64 +3,96 @@ package bootstrap
 import (
 	"context"
 	"fmt"
+
+	"database/sql"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 	"go.uber.org/zap"
-	"github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/user"
-	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/database"
-	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/config"
+
 	mysql "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/repository/persistence/mysql"
 	postgresql "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/repository/persistence/postgresql"
-	redisrepo "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/repository/persistence/redis"
+	redisRepo "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/repository/persistence/redis"
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/config"
+
+	//orderUC "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/order"
+	//productUC "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/product"
+	userUC "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/user"
 )
 
-type DatabaseCleanup func()
-
-// NewUserRepository chọn implementation theo cònig
-func NewUserRepository(
-	ctx context.Context,
-	cfg *config.Config,
-	redisClient *redis.Client,
-	logger *zap.Logger,
-) (user.UserRepository, DatabaseCleanup, error){
-	var repository user.UserRepository
-	var cleanup DatabaseCleanup
+// NewRepositoryBundle tạo các Repository dựa trên Database driver.
+//
+// Hàm này là nơi lựa chọn PostgreSQL hoặc MySQL.
+// Database connection chỉ được khởi tạo một lần.
+func NewRepositoryBundle( cfg *config.Config, logger *zap.Logger) (*RepositoryBundle, func(), error){
 
 	// Dựa vào driver được cấu hình trong cfg.Database.Driver để chọn implementation phù hợp
 	switch cfg.Database.Driver {
-	case "mysql":
-		db, err := database.NewMySQLDB(ctx, cfg.Database)
+	
+	case "postgres":
+		// Khởi tạo postgresql
+		db, err := pgxpool.New(context.Background(), cfg.Database.DSN)
 		if err != nil {
-			return nil, nil, fmt.Errorf("failed to create MySQL connection pool: %w", err)
+			return nil, nil, fmt.Errorf("create postgres pool: %w", err )
 		}
-		repository = mysql.NewRepository(db)
-		cleanup = func(){_ = db.Close()}
 
-	case "postgresql":
-		pool, err := database.NewPostgresDB(ctx, &cfg.Database)
-		if err != nil {
-			return nil, nil, fmt.Errorf("failed to create PostgreSQL connection pool: %w", err)
+		// Kiểm tra kết nối ngay khi khởi động
+		if err := db.Ping(context.Background()); err != nil {
+			db.Close()
+			return nil, nil, fmt.Errorf( "ping postgres: %w", err)
 		}
-		repository = postgresql.NewRepository(pool)
-		cleanup = pool.Close
+
+		// Khởi tạo repository postgresql
+		repositories := &RepositoryBundle{
+			User: postgresql.NewUserRepository(db),
+			Order: postgresql.NewOrderRepository(db),
+			Product: postgresql.NewProductRepository(db),
+		}
+
+		cleanup := func(){
+			logger.Info("Closing PostgreSQL connection")
+			db.Close()
+		}
+
+		return repositories, cleanup, nil
+
+	case "mysql":
+		db, err := sql.Open("mysql", cfg.Database.DSN)
+		if err != nil {
+			return nil, nil, fmt.Errorf("connect mysql: %w", err)
+		}
+
+		// Khởi tạo repository mysql
+		repositories := &RepositoryBundle{
+			User: mysql.NewUserRepository(db),
+			Order: mysql.NewOrderRepository(db),
+			Product: mysql.NewProductRepository(db),
+		}
+
+		cleanup := func(){
+			logger.Info("Closing MySQL connection")
+
+			if err := db.Close(); err != nil {
+				logger.Error("Failed to close MySQL connection",zap.Error(err),)
+			}
+		}
+		return repositories, cleanup, nil
 
 	default:
-		return nil, nil, fmt.Errorf(
-			"unsupported database: %s",
-			cfg.Database.Driver,
-		)
+		return nil, nil, fmt.Errorf("unsupported database driver: %s", cfg.Database.Driver,) 
 	}
-
-	// thiết lâp cache cho user repository
-	cache := redisrepo.NewUserCache(
-		redisClient,
-		cfg.Redis.CacheTTL,
-	)
-
-	logger.Info("repository initialized",
-		zap.String("driver", cfg.Database.Driver),
-	)
-
-	// trả về repository được cache, hàm cleanup và nil error
-	return redisrepo.NewCachedUserRepository(repository, cache), cleanup, nil
 }
 
+func ProvideUserRepository(
+	repositories *RepositoryBundle,
+	redisClient *redis.Client,
+	redisConfig *config.RedisConfig,
+) userUC.Repository {
+
+	userCache := redisRepo.NewUserCache(redisClient, redisConfig.CacheTTL)
+
+	return redisRepo.NewCachedUserRepository(repositories.User, userCache)
+}
+
+// Order chần cache thì thêm ở đây ....
+// Product chần cache thì thêm ở đây ....

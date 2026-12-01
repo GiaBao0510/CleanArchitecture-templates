@@ -103,8 +103,8 @@ type KafkaConfig struct {
 	Brokers  []string `yaml:"brokers"`   // Danh sách các broker của Kafka (ví dụ: ["localhost:9092", "localhost:9093"])
 	ClientID string   `yaml:"client_id"` // ID của client Kafka (ví dụ: "my-kafka-client")
 
-	UserTopic     string `yaml:"user_topic"`   // Tên topic cho người dùng (ví dụ: "user-topic")
-	DLQTopic      string `yaml:"dlq_topic"`    // Tên topic cho Dead Letter Queue (ví dụ: "dlq-topic")
+	UserTopic     string `yaml:"user_topic"`      // Tên topic cho người dùng (ví dụ: "user-topic")
+	DLQTopic      string `yaml:"dlq_topic"`       // Tên topic cho Dead Letter Queue (ví dụ: "dlq-topic")
 	WorkerGroupID string `yaml:"worker_group_id"` // Tên nhóm worker (ví dụ: "worker-group")
 
 	Producer KafkaProducerConfig `yaml:"producer"` // Cấu hình producer Kafka
@@ -162,7 +162,7 @@ type AuthConfig struct {
 }
 
 type RateLimitConfig struct {
-	Enabled           bool `yaml:"enabled"`              // Bật/tắt giới hạn tốc độ (true/false)
+	Enabled           bool `yaml:"enabled"`             // Bật/tắt giới hạn tốc độ (true/false)
 	RequestsPerSecond int  `yaml:"requests_per_second"` // Số lượng yêu cầu tối đa mỗi giây
 	BurstSize         int  `yaml:"burst_size"`          // Kích thước bùng nổ (số lượng yêu cầu tối đa có thể được xử lý trong một khoảng thời gian ngắn)
 }

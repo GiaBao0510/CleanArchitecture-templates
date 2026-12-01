@@ -26,8 +26,6 @@ func NewID() ( ID, error) {
 	)), nil
 }
 
-
-
 // Hàm ParseID nhận một chuỗi và kiểm tra xem nó có phải là định dạng ID hợp lệ hay không. Nếu hợp lệ, nó trả về ID dưới dạng kiểu ID, nếu không hợp lệ, nó trả về lỗi ErrInvalidID.
 const hexChars = "0123456789abcdef"
 func ParseID(value string) (ID, error) {

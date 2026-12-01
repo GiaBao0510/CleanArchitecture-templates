@@ -9,11 +9,7 @@ import (
 //
 // Encode trước khi WriteHeader để tránh trường hợp
 // đã gửi HTTP 200 nhưng JSON encoding thất bại.
-func JSON(
-	w http.ResponseWriter,
-	status int, 
-	data any,
-) error {
+func JSON( w http.ResponseWriter, status int, data any) error {
 
 	if status == http.StatusNoContent {
 		w.WriteHeader(status)

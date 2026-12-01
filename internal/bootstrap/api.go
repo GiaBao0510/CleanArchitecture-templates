@@ -32,7 +32,7 @@ type API struct {
 	logger *zap.Logger
 }
 
-// Hàm khởi tọ
+// Hàm khởi tạo
 func NewAPI(
 	ctx context.Context,
 	cfg *config.Config,

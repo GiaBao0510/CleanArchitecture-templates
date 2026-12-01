@@ -19,22 +19,22 @@ type LoggingUserEventHandler struct {
 	logger *zap.Logger
 }
 
-// hàm HandleUserEvent đây là 1 background dùng để xử lý sự kiện của user
-func (h *LoggingUserEventHandler) HandleUserEvent(
+// hàm HandlerUserEvent đây là 1 background dùng để xử lý sự kiện của user
+func (h *LoggingUserEventHandler) HandlerUserEvent(
 	ctx context.Context,
 	event domain.Event,
 ) error {
 	h.logger.Info("user event received",
 		zap.String("event_id", event.ID.String()),
 		zap.String("event_type", string(event.Type)),
-		zap.String("user_id", event.AggegateID.String()),
+		zap.String("user_id", event.AggregateID.String()),
 	)
 
 	return nil
 }
 
 func NewWorker(
-	cfg *config.Config, 
+	cfg *config.Config,  
 	logger *zap.Logger,
 ) *Worker {
 	reader := messaging.NewKafkaReader(

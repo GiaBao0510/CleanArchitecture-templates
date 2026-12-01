@@ -22,9 +22,6 @@ func (s *Service) Delete(ctx context.Context, id uuid.UUID) error {
 	}
 
 	// phát sự kiện
-	event, err := domain.NewEvent(domain.EventTypeUserDeleted, u)
-	if err != nil {
-		return apperror.New(apperror.Internal, "failed to create user deleted event", err)
-	}
+	event := domain.NewEvent(domain.EventTypeUserDeleted, u)
 	return s.publisher.Publish(ctx, event)
 }

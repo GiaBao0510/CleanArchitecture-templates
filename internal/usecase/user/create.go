@@ -29,10 +29,7 @@ func (s *Service) Create(ctx context.Context, user *domain.User) ( UserResponse,
 	}
 
 	// phát sự kiện
-	event, err := domain.NewEvent(domain.EventTypeUserCreated, u)
-	if err != nil {
-		return UserResponse{}, err
-	}
+	event := domain.NewEvent(domain.EventTypeUserCreated, u)
 	if err := s.publisher.Publish(ctx, event); err != nil {
 		return UserResponse{}, err
 	}

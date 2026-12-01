@@ -30,7 +30,7 @@ func(p *Publisher) Publish(
 
 	// Cấu hình thông tin message
 	msg := kafka.Message{
-		Key: event.AggegateID[:],
+		Key: event.AggregateID[:],
 		Value: payload,
 		Headers: []kafka.Header{
 			{Key: "event_type", Value: []byte(event.Type)},

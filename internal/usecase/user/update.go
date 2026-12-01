@@ -25,10 +25,8 @@ func (s *Service) Update(ctx context.Context, res UpdateUserRequest) (UserRespon
 	}
 
 	// Phát sự kiện
-	event, err := domain.NewEvent(domain.EventTypeUserUpdated, u)
-	if err != nil {
-		return UserResponse{}, apperror.New(apperror.Internal, "failed to create user updated event", err)
-	}
+	event := domain.NewEvent(domain.EventTypeUserUpdated, u)
+
 	if err := s.publisher.Publish(ctx, event); err != nil {
 		return UserResponse{}, apperror.New(apperror.Internal, "failed to publish user updated event", err)
 	}

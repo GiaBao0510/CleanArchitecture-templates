@@ -43,10 +43,7 @@ func domainToProto_User(u *domain.User) *pb.UserResponse{
 }
 
 // CreateUser implements user.UserServiceServer.
-func(s *Server) CreateUser(
-	ctx context.Context,
-	req *pb.CreateUserRequest,
-) (*pb.UserResponse, error) {
+func(s *Server) CreateUser( ctx context.Context, req *pb.CreateUserRequest) (*pb.UserResponse, error) {
 	out, err := s.service.Create(ctx, &domain.User{
 		Name: req.GetName(),
 		Email: req.GetEmail(),
@@ -60,10 +57,7 @@ func(s *Server) CreateUser(
 }
 
 // GetUser implements user.UserServiceServer.
-func(s *Server) GetUser(
-	ctx context.Context,
-	req *pb.GetUserRequest,
-) (*pb.UserResponse, error) {
+func(s *Server) GetUser( ctx context.Context, req *pb.GetUserRequest) (*pb.UserResponse, error) {
 	id , err := uuid.Parse(req.GetId())
 	if err != nil {
 		return nil, grpcerrors.Map(err)
@@ -78,10 +72,7 @@ func(s *Server) GetUser(
 }
 
 // ListUser implements user.UserServiceServer.
-func(s *Server) ListUser(
-	ctx context.Context,
-	req *pb.ListUserRequest,
-) (*pb.ListUserResponse, error) {
+func(s *Server) ListUser( ctx context.Context, req *pb.ListUserRequest) (*pb.ListUserResponse, error) {
 	out, err := s.service.List(ctx, uc.ListUserRequest{
 		Limit: req.GetLimit(),
 		Offset: req.GetOffset(),
@@ -103,10 +94,7 @@ func(s *Server) ListUser(
 }
 
 // UpdateUser implements user.UserServiceServer.
-func(s *Server) UpdateUser(
-	ctx context.Context,
-	req *pb.UpdateUserRequest,
-) (*pb.UserResponse, error) {
+func(s *Server) UpdateUser( ctx context.Context, req *pb.UpdateUserRequest) (*pb.UserResponse, error) {
 	id, err := uuid.Parse(req.GetId())
 	if err != nil {
 		return nil, grpcerrors.Map(err)
@@ -124,10 +112,7 @@ func(s *Server) UpdateUser(
 	return toProto(out), nil
 }
 
-func(s *Server) DeleteUser(
-	ctx context.Context,
-	req *pb.DeleteUserRequest,
-) (*pb.DeleteUserResponse, error) {
+func(s *Server) DeleteUser( ctx context.Context, req *pb.DeleteUserRequest) (*pb.DeleteUserResponse, error) {
 	id, err := uuid.Parse(req.GetId())
 	if err != nil {
 		return nil, grpcerrors.Map(err)

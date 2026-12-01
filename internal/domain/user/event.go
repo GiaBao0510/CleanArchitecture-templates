@@ -1,11 +1,13 @@
 package user
 
 import (
-	"time"
 
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/shared"
 	"github.com/google/uuid"
 )
 
+type Event = shared.Event[UserSnapshot]
+ 
 type EventType string
 
 const (
@@ -14,30 +16,16 @@ const (
 	EventTypeUserDeleted EventType = "user.deleted"
 )
 
-type Event struct {
-	ID         uuid.UUID
-	Type       EventType
-	AggegateID uuid.UUID
-	OccurredAt time.Time
-	Payload    any
-}
-
 type UserSnapshot struct {
 	ID    uuid.UUID
 	Name  string
 	Email string
 }
 
-func NewEvent(t EventType, u *User) (Event, error) {
-	return Event{
-		ID:         uuid.New(),
-		Type:       t,
-		AggegateID: u.ID,
-		OccurredAt: time.Now().UTC(),
-		Payload:    UserSnapshot{
-			ID: u.ID, 
-			Name: u.Name, 
-			Email: u.Email,
-		},
-	}, nil
+func NewEvent(eventType EventType, u *User) Event {
+	return shared.NewEvent(string(eventType), u.ID, UserSnapshot{
+		ID: u.ID,
+		Name: u.Name,
+		Email: u.Email,
+	})
 }

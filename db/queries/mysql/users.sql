@@ -9,7 +9,7 @@ WHERE id = ?;
 
 -- name: GetUserByEmail :one
 SELECT id, name, email, created_at, updated_at
-FROM users
+FROM users 
 WHERE email = ?;
 
 -- name: ListUsers :many

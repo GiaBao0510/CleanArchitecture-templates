@@ -48,7 +48,7 @@ func (q *Queries) DeleteUser(ctx context.Context, id string) (int64, error) {
 
 const getUserByEmail = `-- name: GetUserByEmail :one
 SELECT id, name, email, created_at, updated_at
-FROM users
+FROM users 
 WHERE email = ?
 `
 

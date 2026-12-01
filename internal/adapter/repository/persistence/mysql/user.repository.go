@@ -7,19 +7,20 @@ import (
 
 	queries "github.com/GiaBao0510/CleanArchitecture-templates/gen/sqlc/mysql"
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
+	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
 	"github.com/GiaBao0510/CleanArchitecture-templates/pkg/utils"
 	"github.com/google/uuid"
 )
 
-type Repository struct {
+type UserRepository struct {
 	q *queries.Queries
 }
 
-func NewRepository(db *sql.DB) *Repository {
-	return &Repository{q: queries.New(db)}
+func NewUserRepository(db *sql.DB) *UserRepository {
+	return &UserRepository{q: queries.New(db)}
 }
 
-func (r *Repository) Create(
+func (r *UserRepository) Create(
 	ctx context.Context, u *domain.User,
 ) error {
 	return mapError(r.q.CreateUser(ctx, queries.CreateUserParams{
@@ -28,7 +29,7 @@ func (r *Repository) Create(
 	}))
 }
 
-func (r *Repository) GetByID(
+func (r *UserRepository) GetByID(
 	ctx context.Context, id uuid.UUID,
 ) (*domain.User, error) {
 
@@ -36,7 +37,7 @@ func (r *Repository) GetByID(
 
 	row, err := r.q.GetUserByID(ctx, ID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil, domain.ErrNotFound
+		return nil, domainErr.ErrNotFound
 	}
 	if err != nil {
 		return nil, err
@@ -54,12 +55,12 @@ func (r *Repository) GetByID(
 	}, nil
 }
 
-func (r *Repository) GetByEmail(
+func (r *UserRepository) GetByEmail(
 	ctx context.Context, email string,
 ) (*domain.User, error) {
 	row, err := r.q.GetUserByEmail(ctx, email)
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil, domain.ErrNotFound
+		return nil, domainErr.ErrNotFound
 	}
 	if err != nil {
 		return nil, err
@@ -75,7 +76,7 @@ func (r *Repository) GetByEmail(
 	}, nil
 }
 
-func (r *Repository) List(
+func (r *UserRepository) List(
 	ctx context.Context, limit, offset int32,
 ) ([]*domain.User, error) {
 	rows, err := r.q.ListUsers(ctx, queries.ListUsersParams{
@@ -99,7 +100,7 @@ func (r *Repository) List(
 	return users, nil
 }
 
-func (r *Repository) Update(
+func (r *UserRepository) Update(
 	ctx context.Context, u *domain.User,
 ) error {
 
@@ -113,12 +114,12 @@ func (r *Repository) Update(
 		return mapError(err)
 	}
 	if n == 0 {
-		return domain.ErrNotFound
+		return domainErr.ErrNotFound
 	}
 	return nil
 }
 
-func (r *Repository) Delete(
+func (r *UserRepository) Delete(
 	ctx context.Context, id uuid.UUID,
 ) error {
 
@@ -129,7 +130,7 @@ func (r *Repository) Delete(
 		return err
 	}
 	if n == 0 {
-		return domain.ErrNotFound
+		return domainErr.ErrNotFound
 	}
 	return nil
 }

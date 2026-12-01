@@ -6,9 +6,10 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
 )
 
-
+type ID string
 
 type User struct {
 	ID uuid.UUID
@@ -53,20 +54,20 @@ func (u *User) Update(name, email string) error {
 
 func validation (name, email string) error {
 	if name == "" {
-		return ErrNameIsRequired
+		return domainErr.ErrNameIsRequired
 	}
 
 	if email == "" {
-		return ErrEmailIsRequired
+		return domainErr.ErrEmailIsRequired
 	}
 
 	if len(name) > 100 {
-		return ErrNameIsTooLong
+		return domainErr.ErrNameIsTooLong
 	}
 	
 	address, err := mail.ParseAddress(email)
 	if err != nil || address.Address != email || len(email) > 255 || strings.ContainsAny(email, " \t\n") {
-		return ErrEmailIsInvalid
+		return domainErr.ErrEmailIsInvalid
 	}
 
 	return nil

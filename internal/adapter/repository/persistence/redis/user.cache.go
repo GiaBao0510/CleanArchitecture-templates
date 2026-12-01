@@ -1,24 +1,24 @@
 package redis
 
 import (
-
 	"context"
 	"encoding/json"
 	"errors"
 	"time"
 
+	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
 	goredis "github.com/redis/go-redis/v9"
 )
 
 type UserCache struct {
 	client *goredis.Client
-	ttl   time.Duration
+	ttl    time.Duration
 }
 
 func NewUserCache(
 	client *goredis.Client,
-	ttl   time.Duration,
+	ttl time.Duration,
 ) *UserCache {
 	return &UserCache{client: client, ttl: ttl}
 }
@@ -31,9 +31,9 @@ func (c *UserCache) Get(
 ) (*domain.User, error) {
 
 	// Attempt to get the user data from Redis
-	data, err := c.client.Get(ctx, userCacheKeyPrefix + id).Bytes()
+	data, err := c.client.Get(ctx, userCacheKeyPrefix+id).Bytes()
 	if errors.Is(err, goredis.Nil) {
-		return nil, domain.ErrNotFound
+		return nil, domainErr.ErrNotFound
 	}
 
 	if err != nil {
@@ -50,7 +50,7 @@ func (c *UserCache) Get(
 }
 
 // Set stores a user in the cache with a specified TTL (time-to-live).
-func(c *UserCache) Set(ctx context.Context, u *domain.User) error{
+func (c *UserCache) Set(ctx context.Context, u *domain.User) error {
 	data, err := json.Marshal(u)
 	if err != nil {
 		return err
@@ -58,10 +58,10 @@ func(c *UserCache) Set(ctx context.Context, u *domain.User) error{
 
 	uuid := u.ID.String()
 
-	return c.client.Set(ctx, userCacheKeyPrefix + uuid, data, c.ttl).Err()
+	return c.client.Set(ctx, userCacheKeyPrefix+uuid, data, c.ttl).Err()
 }
 
 // Delete removes a user from the cache by ID.
-func(c *UserCache) Delete(ctx context.Context, id string) error {
-	return c.client.Del(ctx, userCacheKeyPrefix + id).Err()
+func (c *UserCache) Delete(ctx context.Context, id string) error {
+	return c.client.Del(ctx, userCacheKeyPrefix+id).Err()
 }

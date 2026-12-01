@@ -1,8 +1,9 @@
-package user
+package error
 
 import "errors"
 
 var (
+	ErrNotNegative        = errors.New("The input must not be negative")
 	ErrNameIsRequired     = errors.New("Name is required")
 	ErrEmailIsInvalid     = errors.New("Invalid email address")
 	ErrEmailIsAlreadyUsed = errors.New("Email is already used")

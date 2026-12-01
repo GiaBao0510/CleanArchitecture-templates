@@ -23,11 +23,7 @@ type UserConsumer struct {
 	logger  *zap.Logger
 }
 
-func NewUserConsumer(
-	reader *kafka.Reader,
-	handler UserEventHandler,
-	logger *zap.Logger,
-) *UserConsumer {
+func NewUserConsumer( reader *kafka.Reader, handler UserEventHandler, logger *zap.Logger) *UserConsumer {
 	return &UserConsumer{
 		handler: handler,
 		reader:  reader,
@@ -69,10 +65,7 @@ func (c *UserConsumer) Run(ctx context.Context) error {
 }
 
 // Hàm xử lý message
-func (c *UserConsumer) handle(
-	ctx context.Context,
-	msg kafka.Message,
-) error {
+func (c *UserConsumer) handle( ctx context.Context, msg kafka.Message) error {
 	var event domain.Event
 
 	// Chuyển đổi message sang dạng khớp với struct
@@ -82,9 +75,9 @@ func (c *UserConsumer) handle(
 
 	// dự vào dạng loại evnet để xửu lý cho chính xác
 	switch event.Type {
-	case domain.EventTypeUserCreated,
-		domain.EventTypeUserUpdated,
-		domain.EventTypeUserDeleted:
+	case string(domain.EventTypeUserCreated),
+		string(domain.EventTypeUserUpdated),
+		string(domain.EventTypeUserDeleted):
 		return c.handler.HandlerUserEvent(ctx, event)
 	
 	default:// Event không tồn tại
