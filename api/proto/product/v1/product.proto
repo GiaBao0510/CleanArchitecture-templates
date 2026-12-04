@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/GiaBao0510/CleanArchitecture-templates/gen/proto/product/v1;productv1";
+
+import "google/protobuf/timestamp.proto";
+
+service ProductService {
+    rpc CreateProduct(CreateProductRequest) returns (ProductResponse);
+    rpc GetProduct(GetProductRequest) returns (ProductResponse);
+    rpc ListProducts(ListProductsRequest) returns (ListProductsResponse);
+    rpc UpdateProduct(UpdateProductRequest) returns (ProductResponse);
+    rpc DeleteProduct(DeleteProductRequest) returns (DeleteProductResponse);
+}
+
+message ProductResponse {
+    string id = 1;
+    string name = 2;
+    double price = 3;
+    google.protobuf.Timestamp created_at = 4;
+    google.protobuf.Timestamp updated_at = 5;
+}
+
+message CreateProductRequest {
+    string name = 1;
+    double price = 2;
+}
+
+message GetProductRequest {
+    string id = 1;
+}
+
+message ListProductsRequest {
+   int32 Limit = 1;
+   int32 Offset = 2;
+}
+
+message ListProductsResponse {
+    repeated ProductResponse products = 1;
+    string next_page_token = 2;
+}
+
+message UpdateProductRequest {
+    string id = 1;
+    optional string name = 2;
+    optional double price = 3;
+}
+
+message DeleteProductRequest {
+    string id = 1;
+}
+
+message DeleteProductResponse {}

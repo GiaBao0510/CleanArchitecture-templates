@@ -8,33 +8,70 @@ package wire
 
 import (
 	"context"
+	order3 "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/grpc/order"
+	product3 "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/grpc/product"
+	user3 "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/grpc/user"
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/rest/middleware"
+	order2 "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/rest/order"
+	product2 "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/rest/product"
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/rest/route"
+	user2 "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/rest/user"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/bootstrap"
-	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/cache"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/config"
-	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/messaging"
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/server"
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/order"
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/product"
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/user"
 	"go.uber.org/zap"
 )
 
 // Injectors from wire.go:
 
-// hàm InitializeAPI sẽ sinh ra code cho file  wire_gen
-func InitializeAPI(ctx context.Context, cfg *config.Config, logger *zap.Logger) (*bootstrap.API, error) {
-	redisConfig := ProviderRedisConfig(cfg)
-	client, err := cache.NewRedis(ctx, redisConfig)
+// InitializeAPI là injector dành cho tiến trình API.
+// hàm này sẽ sinh ra code cho file  wire_gen
+func InitializeAPI(ctx context.Context, cfg *config.Config, logger *zap.Logger) (*bootstrap.API, func(), error) {
+	repositoryBundle, cleanup, err := bootstrap.NewRepositoryBundle(cfg, logger)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	kafkaConfig := ProviderKafkaConfig(cfg)
-	writer := messaging.NewKafkaWriter(kafkaConfig)
-	api, err := bootstrap.NewAPI(ctx, cfg, logger, client, writer)
+	client, cleanup2, err := bootstrap.ProvideRedisClient(ctx, cfg, logger)
 	if err != nil {
-		return nil, err
+		cleanup()
+		return nil, nil, err
 	}
-	return api, nil
+	redisConfig := bootstrap.ProvideRedisConfig(cfg)
+	repository := bootstrap.ProvideUserRepository(repositoryBundle, client, redisConfig)
+	writer, cleanup3, err := bootstrap.ProvideKafkaWriter(cfg, logger)
+	if err != nil {
+		cleanup2()
+		cleanup()
+		return nil, nil, err
+	}
+	eventPublisher := bootstrap.ProvideUserEventPublisher(writer)
+	service := user.NewService(repository, eventPublisher)
+	handler := user2.NewHandler(service)
+	orderRepository := bootstrap.ProvideOrderRepository(repositoryBundle, client, redisConfig)
+	orderEventPublisher := bootstrap.ProvideOrderEventPublisher(writer)
+	orderService := order.NewService(orderRepository, orderEventPublisher)
+	orderHandler := order2.NewHandler(orderService)
+	productRepository := bootstrap.ProvideProductRepository(repositoryBundle, client, redisConfig)
+	productEventPublisher := bootstrap.ProvideProductEventPublisher(writer)
+	productService := product.NewService(productRepository, productEventPublisher)
+	productHandler := product2.NewHandler(productService)
+	dependencies := route.NewDependencies(handler, orderHandler, productHandler)
+	loggingMiddleware := middleware.NewLoggingMiddleware(logger)
+	httpHandler := route.NewRouter(dependencies, loggingMiddleware)
+	userServer := user3.NewServer(service)
+	orderServer := order3.NewServer(orderService)
+	productServer := product3.NewServer(productService)
+	v := bootstrap.ProviderGRPCRegistrars(userServer, orderServer, productServer)
+	v2 := bootstrap.ProvideGRPCServerOptions(cfg)
+	grpcServer := server.NewGRPCServer(v, v2...)
+	lifecycle := server.NewLifecycle()
+	api := bootstrap.NewAPI(cfg, logger, httpHandler, grpcServer, lifecycle)
+	return api, func() {
+		cleanup3()
+		cleanup2()
+		cleanup()
+	}, nil
 }
-
-// wire.go:
-
-func ProviderRedisConfig(cfg *config.Config) config.RedisConfig { return cfg.Redis }
-
-func ProviderKafkaConfig(cfg *config.Config) config.KafkaConfig { return cfg.Kafka }

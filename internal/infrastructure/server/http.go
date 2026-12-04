@@ -7,7 +7,7 @@ import (
 )
 
 // Hàm NewHTTP tạo một HTTP server mới với cấu hình được cung cấp và handler được chỉ định. Nó trả về một con trỏ đến http.Server.
-func NewHTTP(
+func NewHTTPServer(
 	cfg config.HttpConfig,
 	handler http.Handler,
 ) *http.Server {

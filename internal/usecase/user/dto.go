@@ -22,7 +22,7 @@ type ListUserRequest struct {
 	Limit  int32
 	Offset int32
 }
-
+ 
 type UserResponse struct {
 	ID		uuid.UUID `json:"id"`
 	Name	string    `json:"name"`

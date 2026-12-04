@@ -2,6 +2,7 @@ package messaging
 
 import (
 	"time"
+	"fmt"
 
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/config"
 	"github.com/segmentio/kafka-go"
@@ -20,8 +21,8 @@ func NewKafkaWriter(cfg config.KafkaConfig) *kafka.Writer {
 }
 
 // NewKafkaReader tạo consumer thuộc consumer group
-func NewKafkaReader(cfg config.KafkaConfig, groupID string) *kafka.Reader {
-	return kafka.NewReader((kafka.ReaderConfig{
+func NewKafkaReader(cfg config.KafkaConfig, groupID string) (*kafka.Reader, func(), error) {
+	reader := kafka.NewReader((kafka.ReaderConfig{
 		Brokers:        cfg.Brokers,
 		Topic:          cfg.UserTopic,
 		GroupID:        groupID,
@@ -30,4 +31,15 @@ func NewKafkaReader(cfg config.KafkaConfig, groupID string) *kafka.Reader {
 		CommitInterval: 0,    //giúp consumer commit đồng bộ.
 		StartOffset:    kafka.FirstOffset,
 	}))
+
+	if reader == nil {
+		return nil, nil, fmt.Errorf("failed to create kafka reader")
+	}
+
+	cleanup := func(){
+		// reader cần được đóng khi Worker shutdown
+		_ = reader.Close()
+	}
+
+	return reader, cleanup, nil
 }

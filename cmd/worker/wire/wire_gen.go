@@ -7,6 +7,7 @@
 package wire
 
 import (
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/consumer"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/bootstrap"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/config"
 	"go.uber.org/zap"
@@ -14,7 +15,15 @@ import (
 
 // Injectors from wire.go:
 
-func InitializeWorker(cfg *config.Config, logger *zap.Logger) *bootstrap.Worker {
-	worker := bootstrap.NewWorker(cfg, logger)
-	return worker
+func InitializeWorker(cfg *config.Config, logger *zap.Logger) (*bootstrap.Worker, func(), error) {
+	reader, cleanup, err := bootstrap.ProvideKafkaReader(cfg)
+	if err != nil {
+		return nil, nil, err
+	}
+	loggingUserEventHandler := bootstrap.NewLoggingUserEventHandler(logger)
+	userConsumer := consumer.NewUserConsumer(reader, loggingUserEventHandler, logger)
+	worker := bootstrap.NewWorker(userConsumer, logger)
+	return worker, func() {
+		cleanup()
+	}, nil
 }

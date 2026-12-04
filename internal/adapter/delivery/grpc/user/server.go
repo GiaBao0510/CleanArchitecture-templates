@@ -9,7 +9,7 @@ import (
 	grpcerrors "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/grpc/errors"
 	"github.com/google/uuid"
 	"google.golang.org/protobuf/types/known/timestamppb"
-)
+) 
 
 type Server struct {
 	pb.UnimplementedUserServiceServer

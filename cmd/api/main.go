@@ -37,6 +37,7 @@ func run() error {
 	}
 	defer logger.Sync()
 
+	// phát hiện tín hiệu yêu cầu dừng ứng dụng từ hệ điều hành và thông báo cho các thành phần trong ứng dụng
 	ctx, stop := signal.NotifyContext(
 		context.Background(),
 		syscall.SIGINT,
@@ -44,10 +45,11 @@ func run() error {
 	)
 	defer stop()
 
-	app, err := apiwire.InitializeAPI(ctx, cfg, logger)
+	app, cleanup, err := apiwire.InitializeAPI(ctx, cfg, logger)
 	if err != nil {
 		return err
 	}
+	defer cleanup()
 
 	logger.Info("starting API",
 		zap.String("http", cfg.Http.Address),

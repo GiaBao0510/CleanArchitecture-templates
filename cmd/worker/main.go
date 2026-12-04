@@ -44,7 +44,11 @@ func run() error {
 	)
 	defer stop()
 
-	worker := workerwire.InitializeWorker(cfg, logger)
+	worker, cleanup, err := workerwire.InitializeWorker(cfg, logger)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
 
 	logger.Info("starting Kafka worker",
 		zap.String("group_id", cfg.Kafka.WorkerGroupID),

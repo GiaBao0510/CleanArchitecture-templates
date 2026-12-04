@@ -8,16 +8,39 @@ import (
 
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
 	"github.com/coder/websocket"
+	gorilla "github.com/gorilla/websocket"
 )
 
+// Handler chịu trách nhiệm cho việc tiếp nhận WebSocket connection
 type Handler struct{ 
 	hub *Hub
+
+	upgrade gorilla.Upgrader
 }
 
 func NewHandler(hub *Hub) *Handler{
-	return &Handler{hub: hub}
+	return &Handler{
+		hub: hub,
+		upgrade: gorilla.Upgrader{
+
+			// Chỉ chấp nhận các kết nối từ cùng host với HTTP request
+			CheckOrigin: func(r *http.Request) bool {
+				origin := r.Header.Get("Origin")
+
+				// Client không gửi Origin
+				if origin == "" {
+					return true
+				}
+
+				// Chỉ chấp nhận cùng host với HTTP request
+				return origin == "http://" + r.Host ||
+					origin == "https://" + r.Host
+			},
+		},
+	}
 }
 
+// ServeHTTP giúp Handler implement http.Handler.
 func(h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{
 		// Configure OriginPatterns for trusted frontend origins
@@ -50,6 +73,19 @@ func(h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	cancel()
 	<- done
 }
+
+// handleWebSocket thực hiện nâng cấp HTTP connection thành WebSocket.
+// func(h *Handler) handleWebSocket(w http.ResponseWriter, r *http.Request) {
+// 	conn, err := h.upgrade.Upgrade(w, r, nil)
+// 	if err != nil {
+// 		return
+// 	}
+
+// 	// Tạo Client đại diện cho connection vừa kết nối đến
+// 	client := NewClient(h.hub, conn)
+
+
+// }
 
 // Chuyển sự kiện từ Kafka sang WebSocket Hub
 type UserEventHandler struct {

@@ -8,71 +8,43 @@ import (
 	"net/http"
 	"sync"
 	"time"
-	"github.com/redis/go-redis/v9"
-	"github.com/segmentio/kafka-go"
+
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
-	restuser "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/rest/user"
-	restmiddleware "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/rest/middleware"
-	"github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/rest/route"
-	grpcuser "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/grpc/user"
-	ws "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/websocket"
-	kafkapublisher "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/repository/publisher/kafka"
+
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/config"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/server"
-	uc "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/user"
+	infraServer "github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/server"
 )
 
-// struct API 
+// struct API: đại diện cho tiến trình API của ứng dụng
 type API struct {
 	httpServer *http.Server
 	grpcServer *grpc.Server
 	grpcAddr string
-	cleanup *server.Lifecycle
 	logger *zap.Logger
+	cleanup *server.Lifecycle
 }
 
 // Hàm khởi tạo
 func NewAPI(
-	ctx context.Context,
 	cfg *config.Config,
 	logger *zap.Logger,
-	redisClient *redis.Client,
-	write *kafka.Writer,
-) (*API, error) {
-	lifecycle := server.NewLifecycle()
-
-	repository, closeDB, err := NewUserRepository(ctx, cfg, redisClient, logger)
-	if err != nil {
-		return nil, err
-	}
-	lifecycle.Add(func() error {	// thêm 1 hàm mới
-		closeDB()
-		return nil
-	})
-
-	publicsher := kafkapublisher.NewPublisher(write)
-	service := uc.NewService(repository, publicsher)
-
-	restHandler := restuser.NewHandler(service)
-	logMiddleware := restmiddleware.NewLoggingMiddleware(logger)
-	router := route.NewRouter(restHandler, logMiddleware)
-
-	//Websocket handler sẽ được mout trên HTTP router
-	mux := http.NewServeMux()
-	mux.Handle("/ws/users", ws.NewHandler(ws.NewHub()))
-	mux.Handle("/",router)
-
-	httpServer := server.NewHTTP(cfg.Http, mux)
-	grpcServer := server.NewGRPC(grpcuser.NewServer(service))
-
+	httpHandler http.Handler,
+	grpcServer *grpc.Server,
+	cleanup *server.Lifecycle,
+) *API {
+	
 	return &API {
-		httpServer: httpServer,
+		httpServer: infraServer.NewHTTPServer(
+			cfg.Http,
+			httpHandler,
+		),
 		grpcServer: grpcServer,
 		grpcAddr: cfg.GRPC.Address,
-		cleanup: lifecycle,
 		logger: logger,
-	}, nil
+		cleanup: cleanup,
+	}
 }
 
 // Khởi chạy lắng nghe dựa trên các Address

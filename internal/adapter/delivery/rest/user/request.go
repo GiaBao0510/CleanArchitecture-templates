@@ -28,4 +28,4 @@ func (r *UpdateRequest) Input(id uuid.UUID) usecase.UpdateUserRequest {
 		Name:  r.Name,
 		Email: r.Email,
 	}
-} 
+}

@@ -1,15 +1,25 @@
 package server
 
 import (
-	pb "github.com/GiaBao0510/CleanArchitecture-templates/gen/proto/user/v1"
-	useradapter "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/grpc/user"
 	"google.golang.org/grpc"
 )
 
-// Hàm NewGRPC tạo một gRPC server mới và đăng ký UserServiceServer với server đó. Nó trả về một con trỏ đến grpc.Server.
-func NewGRPC(userServer *useradapter.Server) *grpc.Server {
-	s := grpc.NewServer()
+// GRPCServiceRegistrar là một hàm để đăng ký một gRPC service. Mỗi domain sẽ cung cấp 1 hàm đăng ký riêng
+type GRPCServiceRegistrar  func(grpc.ServiceRegistrar)
 
-	pb.RegisterUserServiceServer(s, userServer)
-	return s
+// Hàm NewGRPCServer tạo một gRPC server mới và đăng ký các service
+func NewGRPCServer(
+	registrars []GRPCServiceRegistrar,
+	option ...grpc.ServerOption,
+) *grpc.Server {
+	
+	// Khởi tạo một gRPC server duy nhất
+	grpcServer := grpc.NewServer(option...)
+
+	// Đăng ký các service vào gRPC server
+	for _, register := range registrars {
+		register(grpcServer)
+	}
+
+	return grpcServer
 }
