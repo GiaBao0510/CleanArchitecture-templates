@@ -30,14 +30,15 @@ func (h *Hub) Unregister(c *Client) {
 }
 
 func (h *Hub) Broadcast(ctx context.Context, data []byte) {
-	h.mu.Lock()
-	defer h.mu.Unlock()
+	h.mu.RLock()
+	defer h.mu.RUnlock()
 
 	for c := range h.clients {
 		select {
 		case <-ctx.Done():
 			return
 		case c.send <- data:
+			// Message đã được đưa vào hàng đợi gửi.
 		default:
 			// Drop for slow clients; never block all connections.
 		}
