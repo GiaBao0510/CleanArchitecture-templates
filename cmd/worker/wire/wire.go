@@ -17,16 +17,7 @@ func InitializeWorker(
 	wire.Build(
 		// Provider này lấy KafkaConfig và group ID từ *config.Config.
 		bootstrap.ProvideKafkaReader,
-
-		bootstrap.NewLoggingUserEventHandler,
-
-		// Khai báo handler cụ thể triển khai interface consumer cần.
-		wire.Bind(
-			new(consumer.UserEventHandler),
-			new(*bootstrap.LoggingUserEventHandler),
-		),
-
-		consumer.NewUserConsumer,
+		bootstrap.ProvideEventConsumer,
 		bootstrap.NewWorker,
 	)
 	return nil, nil, nil

@@ -70,3 +70,10 @@ migrate-up:
 migrate-down:
 	migrate -path db/migrations/postgres \
 		-database "$${DB_DNS}" down 1
+
+kafka-topics:
+	@for t in user.events order.events product.events events.dlq; do \
+		docker compose -f deployments/docker/docker-compose.yml exec -T kafka \
+		/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+		--create --if-not-exists --topic $$t --partitiions 3 --replication-factor 1; \
+	done	

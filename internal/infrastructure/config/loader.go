@@ -146,9 +146,10 @@ func appEnvOverrides(cfg *Config) error {
 
 	//Kafka
 	e.list("KAFKA_BROKERS", &cfg.Kafka.Brokers)
-	e.str("KAFKA_USER_TOPIC", &cfg.Kafka.Topic.UserTopic)
-	e.str("KAFKA_PRODUCT_TOPIC", &cfg.Kafka.Topic.ProductTopic)
-	e.str("KAFKA_ORDER_TOPIC", &cfg.Kafka.Topic.OrderTopic)
+	e.str("KAFKA_USER_TOPIC", &cfg.Kafka.Topics.User)
+	e.str("KAFKA_ORDER_TOPIC", &cfg.Kafka.Topics.Order)
+	e.str("KAFKA_PRODUCT_TOPIC", &cfg.Kafka.Topics.Product)
+	e.str("KAFKA_DLQ_TOPIC", &cfg.Kafka.Topics.DLQ)
 	e.str("KAFKA_WORKER_GROUP_ID", &cfg.Kafka.WorkerGroupID)
 	e.str("KAFKA_SASL_USERNAME", &cfg.Kafka.SASL.Username)
 	e.str("KAFKA_SASL_PASSWORD", &cfg.Kafka.SASL.Password)

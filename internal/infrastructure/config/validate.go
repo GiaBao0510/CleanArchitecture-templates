@@ -98,15 +98,25 @@ func (c *Config) Validate() error {
 	if len(c.Kafka.Brokers) == 0 {
 		add("kafka.brokers is required")
 	}
-	if c.Kafka.Topic.UserTopic == "" {
-		add("kafka.user_topic is required")
+
+	topics := []struct{ name, value string }{
+		{"kafka.topics.user", c.Kafka.Topics.User},
+		{"kafka.topics.order", c.Kafka.Topics.Order},
+		{"kafka.topics.product", c.Kafka.Topics.Product},
 	}
-	if c.Kafka.Topic.OrderTopic == "" {
-		add("kafka.order_topic is required")
+	seen := map[string]string{}
+	for _, t := range topics{
+		if t.value == ""{
+			add(t.name + " is required")
+			continue
+		}
+
+		if prev, dup := seen[t.value]; dup {
+			add(t.name + " must differ from "+prev)
+		}
+		seen[t.value] = t.name
 	}
-	if c.Kafka.Topic.ProductTopic == "" {
-		add("kafka.product_topic is required")
-	}
+
 	if c.Kafka.WorkerGroupID == "" {
 		add("kafka.worker_group_id is required")
 	}

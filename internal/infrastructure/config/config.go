@@ -100,12 +100,11 @@ type GRPCconfig struct {
 }
 
 type KafkaConfig struct {
-	Brokers  []string `yaml:"brokers"`   // Danh sách các broker của Kafka (ví dụ: ["localhost:9092", "localhost:9093"])
-	ClientID string   `yaml:"client_id"` // ID của client Kafka (ví dụ: "my-kafka-client")
-
-	Topic         Topic `yaml:"topic"`           // Tên topic cho người dùng (ví dụ: "user-topic")
-	DLQTopic      string `yaml:"dlq_topic"`       // Tên topic cho Dead Letter Queue (ví dụ: "dlq-topic")
-	WorkerGroupID string `yaml:"worker_group_id"` // Tên nhóm worker (ví dụ: "worker-group")
+	Brokers       []string    `yaml:"brokers"`         // Danh sách các broker của Kafka (ví dụ: ["localhost:9092", "localhost:9093"])
+	ClientID      string      `yaml:"client_id"`       // ID của client Kafka (ví dụ: "my-kafka-client")
+	Topics        KafkaTopics `yaml:"topics"`           // Tên topic cho người dùng (ví dụ: "user-topic")
+	DLQTopic      string      `yaml:"dlq_topic"`       // Tên topic cho Dead Letter Queue (ví dụ: "dlq-topic")
+	WorkerGroupID string      `yaml:"worker_group_id"` // Tên nhóm worker (ví dụ: "worker-group")
 
 	Producer KafkaProducerConfig `yaml:"producer"` // Cấu hình producer Kafka
 	Consumer KafkaConsumerConfig `yaml:"consumer"` // Cấu hình consumer Kafka
@@ -114,10 +113,16 @@ type KafkaConfig struct {
 	TLS  TLSConfig  `yaml:"tls"`  // Cấu hình TLS cho Kafka
 }
 
-type Topic struct {
-	UserTopic    string `yaml:"user_topic"`
-	ProductTopic string `yaml:"product_topic"`
-	OrderTopic   string `yaml:"order_topic"`
+type KafkaTopics struct {
+	User    string `yaml:"user"`    // ví dụ: "user.events"
+	Order   string `yaml:"order"`   // ví dụ: "order.events"
+	Product string `yaml:"product"` // ví dụ: "product.events"
+	DLQ     string `yaml:"dlq"`     // Dead Letter Queue 
+}
+
+// Domain trả về các topic nghiệp vụ mà worker phải đọc
+func (t KafkaTopics) Domain() []string {
+	return []string{t.User, t.Order, t.Product}
 }
 
 type KafkaProducerConfig struct {

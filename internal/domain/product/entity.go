@@ -36,7 +36,7 @@ func validation(p Product) error{
 	}
 
 	if p.Price < 0 {
-		return domainErr.ErrEmailIsRequired
+		return domainErr.ErrNotNegative
 	}
 
 	return nil

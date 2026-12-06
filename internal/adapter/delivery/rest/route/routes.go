@@ -44,7 +44,7 @@ func NewRouter(deps Dependencies, logger *mdw.LoggingMiddleware) http.Handler {
 	r.Use(middleware.Recoverer)
 	r.Use(logger.Handler)
 
-	r.Route("api/v1", func(r chi.Router) {
+	r.Route("/api/v1", func(r chi.Router) {
 		// Đăng ký REST API của từng domain
 		userREST.RegisterRoutes(r, deps.User)
 		orderREST.RegisterRoutes(r, deps.Order)

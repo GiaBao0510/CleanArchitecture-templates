@@ -171,14 +171,14 @@ func ProvideGRPCServerOptions(cfg *config.Config) []grpc.ServerOption {
 }
 
 // Định nghĩa các Provider Event cho từng Domain
-func ProvideUserEventPublisher(writer *kafka.Writer) userUC.EventPublisher {
-	return kafkaPublisher.NewDomainEventPublisher[userDomain.UserSnapshot](writer, config.KafkaConfig.Topic.UserTopic)
+func ProvideUserEventPublisher(writer *kafka.Writer, cfg *config.Config) userUC.EventPublisher {
+	return kafkaPublisher.NewDomainEventPublisher[userDomain.UserSnapshot](writer, cfg.Kafka.Topics.User)
 }
 
-func ProvideOrderEventPublisher(writer *kafka.Writer) orderUC.EventPublisher {
-	return kafkaPublisher.NewDomainEventPublisher[orderDomain.OrderSnapshot](writer, config.KafkaConfig.Topic.OrderTopic)
+func ProvideOrderEventPublisher(writer *kafka.Writer, cfg *config.Config) orderUC.EventPublisher {
+	return kafkaPublisher.NewDomainEventPublisher[orderDomain.OrderSnapshot](writer, cfg.Kafka.Topics.Order)
 }
 
-func ProvideProductEventPublisher(writer *kafka.Writer) productUC.EventPublisher {
-	return kafkaPublisher.NewDomainEventPublisher[productDomain.ProductSnapshot](writer, config.KafkaConfig.Topic.ProductTopic)
+func ProvideProductEventPublisher(writer *kafka.Writer, cfg *config.Config) productUC.EventPublisher {
+	return kafkaPublisher.NewDomainEventPublisher[productDomain.ProductSnapshot](writer, cfg.Kafka.Topics.Product)
 }

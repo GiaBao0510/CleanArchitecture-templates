@@ -2,25 +2,26 @@ package kafka
 
 import (
 	"context"
-	"fmt"
 	"encoding/json"
-	"github.com/segmentio/kafka-go"
+	"fmt"
+
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/shared"
+	"github.com/segmentio/kafka-go"
 )
 
 // DomainEventPublisher gửi event có snapshot kiểu T lên Kafka.
-type DomainEventPublisher[T any] struct{
+type DomainEventPublisher[T any] struct {
 	write *kafka.Writer
-	topic string
+	topic string // topic riêng của aggregate này
 }
 
 // NewDomainEventPublisher tạo publisher cho kiểu snapshot cụ thể.
-func NewDomainEventPublisher[T any](write *kafka.Writer, topic string ) *DomainEventPublisher[T]{
+func NewDomainEventPublisher[T any](write *kafka.Writer, topic string) *DomainEventPublisher[T] {
 	return &DomainEventPublisher[T]{write: write, topic: topic}
 }
 
 // Publish chuyển event thành JSON rồi gửi một kafka message
-func(p *DomainEventPublisher[T]) Publish(
+func (p *DomainEventPublisher[T]) Publish(
 	ctx context.Context,
 	event shared.Event[T],
 ) error {
@@ -30,11 +31,12 @@ func(p *DomainEventPublisher[T]) Publish(
 	}
 
 	message := kafka.Message{
-		Key: event.AggregateID[:],
+		Topic: p.topic,
+		Key:   event.AggregateID[:],
 		Value: payload,
 		Headers: []kafka.Header{
 			{Key: "event_type", Value: []byte(event.Type)},
-			{Key: "event_ID", Value: event.ID[:]},
+			{Key: "event_ID", Value: []byte(event.ID.String())},
 		},
 	}
 

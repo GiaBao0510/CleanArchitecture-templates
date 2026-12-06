@@ -66,10 +66,11 @@ kafka:
     - localhost:9092
     - localhost:9093
   client_id: go-clean-architecture-template
-  topic: 
-    user_topic: user.events
-    product_topic: product.events
-    order_topic: order.events
+  topics:
+    user: user.events
+    order: order.events
+    product: product.events
+    dlq: events.dlq
   dlq_topic: user.events.dlq
   worker_group_id: user-worker-group
   producer:

@@ -26,7 +26,9 @@ func (r *UserRepository) Create(ctx context.Context, u *domain.User) error {
 	u.ID = uuid.New()
 	
 	return mapError(r.q.CreateUser(ctx, queries.CreateUserParams{
-		ID: toPostgresUUID(u.ID), Name: u.Name, Email: u.Email,
+		ID: toPostgresUUID(u.ID), 
+		Name: u.Name, 
+		Email: u.Email,
 		CreatedAt: toPgtypTimestamptz(u.CreatedAt), 
 		UpdatedAt: toPgtypTimestamptz(u.UpdatedAt),
 	}))

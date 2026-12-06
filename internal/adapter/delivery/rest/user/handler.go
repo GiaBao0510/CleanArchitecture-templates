@@ -30,7 +30,10 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userReq, err := domain.NewUser(req.Input().Name, req.Input().Email)
+	userReq := domain.User{
+		Name: req.Input().Name,
+		Email: req.Input().Email,
+	}
 	if err != nil {
 		resterror.Write(w, err)
 		return
@@ -83,7 +86,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result := make([]UserResponse, len(users))
+	result := make([]UserResponse, 0, len(users))
 	for _, u := range users {
 		result = append(result, UserResponse{
 			ID:    u.ID,
