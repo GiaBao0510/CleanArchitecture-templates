@@ -15,6 +15,7 @@ func NewHTTPServer(
 		Addr: cfg.Address,
 		Handler: handler,
 		ReadTimeout: cfg.ReadTimeout,
+		ReadHeaderTimeout: cfg.ReadHeaderTimeout,
 		WriteTimeout: cfg.WriteTimeout,
 		IdleTimeout: cfg.IdleTimeout,
 	}

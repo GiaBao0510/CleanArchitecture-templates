@@ -23,7 +23,6 @@ func NewProduct(p Product) (*Product, error){
 
 	now := time.Now()
 	return &Product{
-		ID: uuid.New(),
 		Name: p.Name,
 		Price: p.Price,
 		CreatedAt: now,

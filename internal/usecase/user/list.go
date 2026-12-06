@@ -2,14 +2,12 @@ package user
 
 import (
 	"context"
-
-	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
 )
 
 func(s *Service) List(
 	ctx context.Context, 
 	res ListUserRequest,
-) ([]*domain.User, error) {
+) (ListUserResponse, error) {
 
 	// Check limit and offset
 	if res.Limit <= 0 {
@@ -22,5 +20,24 @@ func(s *Service) List(
 		res.Offset = 0
 	}
 
-	return s.repo.List(ctx, res.Limit, res.Offset)
+	result, err := s.repo.List(ctx, res.Limit, res.Offset)
+	if err != nil {
+		return ListUserResponse{}, err
+	}
+
+	var list = ListUserResponse{}
+	list.Limit = res.Limit
+	list.Offset = res.Offset
+
+	for _, v := range result{
+		list.Items = append(list.Items, UserResponse{
+			ID: v.ID,
+			Name: v.Name,
+			Email: v.Email,
+			CreatedAt: v.CreatedAt,
+			UpdatedAt: v.UpdatedAt,
+		})
+	}
+
+	return list, nil
 }

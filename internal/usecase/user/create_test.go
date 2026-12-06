@@ -125,7 +125,7 @@ func TestCreateUser(t *testing.T) {
 			publisher := &mockPublisher{}
 			service := NewService(repo, publisher)
 
-			input := &domain.User{
+			input := & CreateUserRequest{
 				Name: tt.input.Name,
 				Email: tt.input.Email,
 			}

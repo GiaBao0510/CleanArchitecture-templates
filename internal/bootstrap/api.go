@@ -99,8 +99,11 @@ func(a *API) Run(ctx context.Context, timeout time.Duration) error {
 		close(grpcDone)
 	}()
 
+	done := make(chan struct{})
+	go func() {a.grpcServer.GracefulStop(); close(done)}()
+
 	select {
-	case <- grpcDone:
+	case <- done:
 	case <- shutdownCtx.Done():
 		a.grpcServer.Stop()
 		<-grpcDone

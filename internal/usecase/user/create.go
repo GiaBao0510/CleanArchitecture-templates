@@ -6,32 +6,23 @@ import (
 	apperror "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/apperror"
 )
 
-func (s *Service) Create(ctx context.Context, user *domain.User) ( UserResponse, error) {
+func (s *Service) Create(ctx context.Context, user CreateUserRequest) ( UserResponse, error) {
 	
 	// Khởi tạo giá trị
 	u, err := domain.NewUser(user.Name, user.Email)
 	if err != nil {
-		return UserResponse{}, err
+		return UserResponse{}, apperror.From(err)
 	}
-
-	// Kiểm tra trùng lặp
-	existingUser, err := s.repo.GetByEmail(ctx, u.Email)
-	if err != nil {
-		return UserResponse{}, err
-	}
-	if existingUser != nil {
-		return UserResponse{}, apperror.New(apperror.Conflict, "Email đã tồn tại", err)
-	}
-
+ 
 	// Thực hiện thêm
-	if err := s.repo.Create(ctx, u); err != nil {
-		return UserResponse{}, err
+	if err := s.repo.Create(ctx, &user); err != nil {
+		return UserResponse{}, apperror.From(err)
 	}
 
 	// phát sự kiện
 	event := domain.NewEvent(domain.EventTypeUserCreated, u)
 	if err := s.publisher.Publish(ctx, event); err != nil {
-		return UserResponse{}, err
+		return UserResponse{}, apperror.From(err)
 	}
 
 	// Trả về kết quả

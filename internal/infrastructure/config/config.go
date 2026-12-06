@@ -103,7 +103,7 @@ type KafkaConfig struct {
 	Brokers  []string `yaml:"brokers"`   // Danh sách các broker của Kafka (ví dụ: ["localhost:9092", "localhost:9093"])
 	ClientID string   `yaml:"client_id"` // ID của client Kafka (ví dụ: "my-kafka-client")
 
-	UserTopic     string `yaml:"user_topic"`      // Tên topic cho người dùng (ví dụ: "user-topic")
+	Topic         Topic `yaml:"topic"`           // Tên topic cho người dùng (ví dụ: "user-topic")
 	DLQTopic      string `yaml:"dlq_topic"`       // Tên topic cho Dead Letter Queue (ví dụ: "dlq-topic")
 	WorkerGroupID string `yaml:"worker_group_id"` // Tên nhóm worker (ví dụ: "worker-group")
 
@@ -112,6 +112,12 @@ type KafkaConfig struct {
 
 	SASL SASLConfig `yaml:"sasl"` // Cấu hình SASL cho Kafka
 	TLS  TLSConfig  `yaml:"tls"`  // Cấu hình TLS cho Kafka
+}
+
+type Topic struct {
+	UserTopic    string `yaml:"user_topic"`
+	ProductTopic string `yaml:"product_topic"`
+	OrderTopic   string `yaml:"order_topic"`
 }
 
 type KafkaProducerConfig struct {

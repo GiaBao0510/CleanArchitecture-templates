@@ -11,11 +11,12 @@ import (
 // DomainEventPublisher gửi event có snapshot kiểu T lên Kafka.
 type DomainEventPublisher[T any] struct{
 	write *kafka.Writer
+	topic string
 }
 
 // NewDomainEventPublisher tạo publisher cho kiểu snapshot cụ thể.
-func NewDomainEventPublisher[T any](write *kafka.Writer ) *DomainEventPublisher[T]{
-	return &DomainEventPublisher[T]{write: write}
+func NewDomainEventPublisher[T any](write *kafka.Writer, topic string ) *DomainEventPublisher[T]{
+	return &DomainEventPublisher[T]{write: write, topic: topic}
 }
 
 // Publish chuyển event thành JSON rồi gửi một kafka message

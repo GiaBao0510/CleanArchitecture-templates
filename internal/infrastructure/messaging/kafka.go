@@ -12,7 +12,7 @@ import (
 func NewKafkaWriter(cfg config.KafkaConfig) *kafka.Writer {
 	return &kafka.Writer{
 		Addr:         kafka.TCP(cfg.Brokers...),
-		Topic:        cfg.UserTopic,
+		Topic:        cfg.Topic.UserTopic,
 		Balancer:     &kafka.Hash{},    // Hash{} sử dụng message key để lựa chọn partition.
 		RequiredAcks: kafka.RequireAll, // producer sẽ chờ tất cả các replica của partition ghi thành công.
 		BatchTimeout: 10 * time.Millisecond,
@@ -24,7 +24,7 @@ func NewKafkaWriter(cfg config.KafkaConfig) *kafka.Writer {
 func NewKafkaReader(cfg config.KafkaConfig, groupID string) (*kafka.Reader, func(), error) {
 	reader := kafka.NewReader((kafka.ReaderConfig{
 		Brokers:        cfg.Brokers,
-		Topic:          cfg.UserTopic,
+		Topic:          cfg.Topic.UserTopic,
 		GroupID:        groupID,
 		MinBytes:       1,    //ưu tiên latency thấp, phù hợp môi trường học tập.
 		MaxBytes:       10e6, // 10MB

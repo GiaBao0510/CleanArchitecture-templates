@@ -2,6 +2,7 @@ package postgresql
 
 import (
 	"context"
+	"fmt"
 
 	queries "github.com/GiaBao0510/CleanArchitecture-templates/gen/sqlc/postgres"
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
@@ -22,16 +23,10 @@ func NewUserRepository(pool *pgxpool.Pool) *UserRepository {
 }
 
 func (r *UserRepository) Create(ctx context.Context, u *domain.User) error {
+	u.ID = uuid.New()
 	
-	// Generate a new UUID for the user
-	uuid := uuid.NewString()
-	id, err := StringToPostgresUUID(uuid)
-	
-	if err != nil {
-		return err
-	}
 	return mapError(r.q.CreateUser(ctx, queries.CreateUserParams{
-		ID: id, Name: u.Name, Email: u.Email,
+		ID: toPostgresUUID(u.ID), Name: u.Name, Email: u.Email,
 		CreatedAt: toPgtypTimestamptz(u.CreatedAt), 
 		UpdatedAt: toPgtypTimestamptz(u.UpdatedAt),
 	}))
@@ -92,9 +87,13 @@ func (r *UserRepository) List(ctx context.Context, limit, offset int32) ([]*doma
 		return nil, mapError(err)
 	}
 
-	users := make([]*domain.User, len(rows))
+	users := make([]*domain.User, 0, len(rows))
 	for _, row := range rows {
-		userID, _ := utils.StringToUUID(row.ID)
+		userID, err := utils.StringToUUID(row.ID)
+		 if err != nil {
+			return nil, fmt.Errorf("parse user id %q: %w", row.ID, err)
+		}
+
 		users = append(users, &domain.User{
 			ID: userID,
 			Name: row.Name,

@@ -22,16 +22,10 @@ func NewProductRepository(pool *pgxpool.Pool) *ProductRepository {
 }
 
 func (r *ProductRepository) Create(ctx context.Context, u *domain.Product) error {
+	u.ID = uuid.New()
 	
-	// Generate a new UUID for the Product
-	uuid := uuid.NewString()
-	id, err := StringToPostgresUUID(uuid)
-	
-	if err != nil {
-		return err
-	}
 	return mapError(r.q.CreateProduct(ctx, queries.CreateProductParams{
-		ID: id, Name: u.Name, Price: u.Price,
+		ID: toPostgresUUID(u.ID), Name: u.Name, Price: u.Price,
 		CreatedAt: toPgtypTimestamptz(u.CreatedAt), 
 		UpdatedAt: toPgtypTimestamptz(u.UpdatedAt),
 	}))

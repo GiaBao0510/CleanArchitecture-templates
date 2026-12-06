@@ -17,6 +17,7 @@ import (
 	redisRepo "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/repository/persistence/redis"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/cache"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/config"
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/database"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/messaging"
 
 	orderUC "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/order"
@@ -25,10 +26,9 @@ import (
 
 	kafkaPublisher "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/repository/publisher/kafka"
 
-	userDomain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
 	orderDomain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/order"
 	productDomain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/product"
-
+	userDomain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
 )
 
 // NewRepositoryBundle tạo các Repository dựa trên Database driver.
@@ -42,7 +42,7 @@ func NewRepositoryBundle(cfg *config.Config, logger *zap.Logger) (*RepositoryBun
 
 	case "postgres":
 		// Khởi tạo postgresql
-		db, err := pgxpool.New(context.Background(), cfg.Database.DSN)
+		db, err := database.NewPostgresDB(context.Background(), &cfg.Database)
 		if err != nil {
 			return nil, nil, fmt.Errorf("create postgres pool: %w", err)
 		}
@@ -172,13 +172,13 @@ func ProvideGRPCServerOptions(cfg *config.Config) []grpc.ServerOption {
 
 // Định nghĩa các Provider Event cho từng Domain
 func ProvideUserEventPublisher(writer *kafka.Writer) userUC.EventPublisher {
-	return kafkaPublisher.NewDomainEventPublisher[userDomain.UserSnapshot](writer)
+	return kafkaPublisher.NewDomainEventPublisher[userDomain.UserSnapshot](writer, config.KafkaConfig.Topic.UserTopic)
 }
 
 func ProvideOrderEventPublisher(writer *kafka.Writer) orderUC.EventPublisher {
-	return kafkaPublisher.NewDomainEventPublisher[orderDomain.OrderSnapshot](writer)
+	return kafkaPublisher.NewDomainEventPublisher[orderDomain.OrderSnapshot](writer, config.KafkaConfig.Topic.OrderTopic)
 }
 
 func ProvideProductEventPublisher(writer *kafka.Writer) productUC.EventPublisher {
-	return kafkaPublisher.NewDomainEventPublisher[productDomain.ProductSnapshot](writer)
+	return kafkaPublisher.NewDomainEventPublisher[productDomain.ProductSnapshot](writer, config.KafkaConfig.Topic.ProductTopic)
 }

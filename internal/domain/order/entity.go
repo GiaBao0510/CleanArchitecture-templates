@@ -23,7 +23,6 @@ func NewOrder(p Order) (*Order, error){
 
 	now := time.Now()
 	return &Order{
-		ID: uuid.New(),
 		Quantity: p.Quantity,
 		Total: p.Total,
 		CreatedAt: now,

@@ -98,8 +98,14 @@ func (c *Config) Validate() error {
 	if len(c.Kafka.Brokers) == 0 {
 		add("kafka.brokers is required")
 	}
-	if c.Kafka.UserTopic == "" {
+	if c.Kafka.Topic.UserTopic == "" {
 		add("kafka.user_topic is required")
+	}
+	if c.Kafka.Topic.OrderTopic == "" {
+		add("kafka.order_topic is required")
+	}
+	if c.Kafka.Topic.ProductTopic == "" {
+		add("kafka.product_topic is required")
 	}
 	if c.Kafka.WorkerGroupID == "" {
 		add("kafka.worker_group_id is required")
