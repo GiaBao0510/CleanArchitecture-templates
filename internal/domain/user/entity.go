@@ -30,6 +30,7 @@ func NewUser(name, email string) (*User, error) {
 
 	now := time.Now().UTC()
 	return &User{
+		ID: uuid.New(),
 		Name: name,
 		Email: email,
 		CreatedAt: now,

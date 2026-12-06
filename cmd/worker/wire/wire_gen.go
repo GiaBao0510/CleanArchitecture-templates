@@ -7,7 +7,6 @@
 package wire
 
 import (
-	"github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/consumer"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/bootstrap"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/config"
 	"go.uber.org/zap"
@@ -20,9 +19,8 @@ func InitializeWorker(cfg *config.Config, logger *zap.Logger) (*bootstrap.Worker
 	if err != nil {
 		return nil, nil, err
 	}
-	loggingUserEventHandler := bootstrap.NewLoggingUserEventHandler(logger)
-	userConsumer := consumer.NewUserConsumer(reader, loggingUserEventHandler, logger)
-	worker := bootstrap.NewWorker(userConsumer, logger)
+	consumer := bootstrap.ProvideEventConsumer(cfg, reader, logger)
+	worker := bootstrap.NewWorker(consumer, logger)
 	return worker, func() {
 		cleanup()
 	}, nil

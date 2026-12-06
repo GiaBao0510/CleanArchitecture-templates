@@ -24,7 +24,7 @@ func (r *UserRepository) Create(
 	ctx context.Context, u *domain.User,
 ) error {
 	return mapError(r.q.CreateUser(ctx, queries.CreateUserParams{
-		ID: uuid.NewString(), Name: u.Name, Email: u.Email,
+		ID: u.ID.String(), Name: u.Name, Email: u.Email,
 		CreatedAt: u.CreatedAt, UpdatedAt: u.UpdatedAt,
 	}))
 }

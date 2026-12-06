@@ -6,7 +6,6 @@ import (
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/rest/dto/request"
 	resterror "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/rest/errors"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/rest/restutil"
-	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
 	usecase "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/user"
 )
 
@@ -30,16 +29,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userReq := domain.User{
-		Name: req.Input().Name,
-		Email: req.Input().Email,
-	}
-	if err != nil {
-		resterror.Write(w, err)
-		return
-	}
-
-	out, err := h.service.Create(r.Context(), userReq)
+	out, err := h.service.Create(r.Context(), req.Input())
 	if err != nil {
 		resterror.Write(w, err)
 		return
@@ -77,7 +67,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	users, err := h.service.List(r.Context(), usecase.ListUserRequest{
+	out, err := h.service.List(r.Context(), usecase.ListUserRequest{
 		Limit:  int32(limit),
 		Offset: int32(offset),
 	})
@@ -86,15 +76,11 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result := make([]UserResponse, 0, len(users))
-	for _, u := range users {
-		result = append(result, UserResponse{
-			ID:    u.ID,
-			Name:  u.Name,
-			Email: u.Email,
-		})
+	items := make([]UserResponse, 0, len(out.Items))
+	for _, u := range out.Items {
+		items = append(items, toResponse(u))
 	}
-	restutil.Respond(w, http.StatusOK, result)
+	restutil.Respond(w, http.StatusOK, items)
 }
 
 func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {

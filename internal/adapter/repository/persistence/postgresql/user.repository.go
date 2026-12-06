@@ -5,11 +5,10 @@ import (
 	"fmt"
 
 	queries "github.com/GiaBao0510/CleanArchitecture-templates/gen/sqlc/postgres"
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/shared"
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
-	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
 	"github.com/GiaBao0510/CleanArchitecture-templates/pkg/utils"
 	"github.com/google/uuid"
-
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -23,7 +22,6 @@ func NewUserRepository(pool *pgxpool.Pool) *UserRepository {
 }
 
 func (r *UserRepository) Create(ctx context.Context, u *domain.User) error {
-	u.ID = uuid.New()
 	
 	return mapError(r.q.CreateUser(ctx, queries.CreateUserParams{
 		ID: toPostgresUUID(u.ID), 
@@ -121,7 +119,7 @@ func (r *UserRepository) Update(ctx context.Context, u *domain.User) error{
 	}
 
 	if n == 0 {
-		return domainErr.ErrNotFound
+		return shared.ErrNotFound
 	}
 
 	// Update the user in the database using the generated SQL query
@@ -137,7 +135,7 @@ func (r *UserRepository) Delete(ctx context.Context, id uuid.UUID) error{
 	}
 
 	if n == 0 {
-		return domainErr.ErrNotFound
+		return shared.ErrNotFound
 	}
 
 	return nil

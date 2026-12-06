@@ -18,7 +18,7 @@ func (s *Service) Create(ctx context.Context, user CreateUserRequest) ( UserResp
 	}
  
 	// Thực hiện thêm
-	if err := s.repo.Create(ctx, &user); err != nil {
+	if err := s.repo.Create(ctx, u); err != nil {
 		if errors.Is(err, shared.ErrAlreadyExists) || errors.Is(err, shared.ErrEmailAlreadyExists) {
 			return UserResponse{}, apperror.New(apperror.Conflict, "Email đã tồn tại", err)
 		}

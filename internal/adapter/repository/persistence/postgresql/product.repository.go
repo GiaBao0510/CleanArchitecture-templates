@@ -22,7 +22,6 @@ func NewProductRepository(pool *pgxpool.Pool) *ProductRepository {
 }
 
 func (r *ProductRepository) Create(ctx context.Context, u *domain.Product) error {
-	u.ID = uuid.New()
 	
 	return mapError(r.q.CreateProduct(ctx, queries.CreateProductParams{
 		ID: toPostgresUUID(u.ID), Name: u.Name, Price: u.Price,
@@ -66,7 +65,7 @@ func (r *ProductRepository) List(ctx context.Context, limit, offset int32) ([]*d
 		return nil, mapError(err)
 	}
 
-	Products := make([]*domain.Product, len(rows))
+	Products := make([]*domain.Product, 0, len(rows))
 	for _, row := range rows {
 		ProductID, _ := utils.StringToUUID(row.ID)
 		Products = append(Products, &domain.Product{

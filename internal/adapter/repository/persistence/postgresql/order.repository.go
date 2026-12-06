@@ -21,7 +21,6 @@ func NewOrderRepository(pool *pgxpool.Pool) *OrderRepository {
 }
 
 func (r *OrderRepository) Create(ctx context.Context, u *domain.Order) error {
-	u.ID = uuid.New()
 
 	return mapError(r.q.CreateOrder(ctx, queries.CreateOrderParams{
 		ID: toPostgresUUID(u.ID), Quantity: int32(u.Quantity), Total: u.Total,
@@ -65,7 +64,7 @@ func (r *OrderRepository) List(ctx context.Context, limit, offset int32) ([]*dom
 		return nil, mapError(err)
 	}
 
-	Orders := make([]*domain.Order, len(rows))
+	Orders := make([]*domain.Order, 0, len(rows))
 	for _, row := range rows {
 		OrderID, _ := utils.StringToUUID(row.ID)
 		Orders = append(Orders, &domain.Order{

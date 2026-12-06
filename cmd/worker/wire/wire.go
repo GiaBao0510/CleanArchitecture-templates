@@ -7,7 +7,6 @@ import (
 	"go.uber.org/zap"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/bootstrap"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/config"
-	"github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/consumer"
 )
 
 func InitializeWorker(

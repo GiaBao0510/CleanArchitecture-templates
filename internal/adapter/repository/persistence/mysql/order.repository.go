@@ -23,7 +23,7 @@ func NewOrderRepository(db *sql.DB) *OrderRepository {
 
 func (r *OrderRepository) Create(ctx context.Context, p *domain.Order) error {
 	return mapError(r.q.CreateOrder(ctx, queries.CreateOrderParams{
-		ID: uuid.NewString(), Quantity: int32(p.Quantity), Total: p.Total, 
+		ID: p.ID.String(), Quantity: int32(p.Quantity), Total: p.Total, 
 		CreatedAt: p.CreatedAt, UpdatedAt: p.UpdatedAt,
 	}))
 }

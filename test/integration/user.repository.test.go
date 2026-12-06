@@ -1,15 +1,20 @@
+//go:build integration
+
 package integration
 
 import (
 	"context"
 	"errors"
+	"os"
 	"testing"
 	"time"
 
-	repository "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/repository/persistence/postgresql"
 	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
+	repository "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/repository/persistence/postgresql"
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/user"
 	"github.com/GiaBao0510/CleanArchitecture-templates/test/testutil"
+	"github.com/GiaBao0510/CleanArchitecture-templates/test/testutil/repocontract"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -33,6 +38,23 @@ func TestPostgresUserRepository(t *testing.T) {
 	}
 	defer pool.Close()
 
+	// Chạy migration THẬT để schema luôn giống production.
+	schema, err := os.ReadFile("../../db/migrations/postgres/000001_create_users.down.sql")
+	if err != nil {
+		t.Fatalf("read migration: %v", err)
+	}
+	if _, err := pool.Exec(ctx, string(schema)); err != nil {
+		t.Fatalf("apply migration: %v", err)
+	}
+
+	repocontract.RunUserRepository(t, func(t *testing.T) user.Repository{
+		if _, err := pool.Exec(ctx, "TRUNCATE TABLE users"); err != nil {
+			t.Fatal(err)
+		}
+
+		return repository.NewUserRepository(pool)
+	})
+
 	// Minimal schema for this repository test.
 	// Full migration testing should run actual migration files.
 	_, err = pool.Exec(ctx, `
@@ -48,7 +70,7 @@ func TestPostgresUserRepository(t *testing.T) {
 		t.Fatalf("create schema: %v", err)
 	}
 
-	repo := repository.NewRepository(pool)
+	repo := repository.NewUserRepository(pool)
 
 	// thiết lập đầu vào
 	u, err := domain.NewUser("Alice", "alice@example.com")

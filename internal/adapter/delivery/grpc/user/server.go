@@ -44,7 +44,7 @@ func domainToProto_User(u *domain.User) *pb.UserResponse{
 
 // CreateUser implements user.UserServiceServer.
 func(s *Server) CreateUser( ctx context.Context, req *pb.CreateUserRequest) (*pb.UserResponse, error) {
-	out, err := s.service.Create(ctx, &domain.User{
+	out, err := s.service.Create(ctx, uc.CreateUserRequest{
 		Name: req.GetName(),
 		Email: req.GetEmail(),
 	})
@@ -83,11 +83,11 @@ func(s *Server) ListUser( ctx context.Context, req *pb.ListUserRequest) (*pb.Lis
 	}
 
 	result := &pb.ListUserResponse{
-		Users:make([]*pb.UserResponse, 0 ,len(out)),
+		Users:make([]*pb.UserResponse, 0 ,len(out.Items)),
 	}
 
-	for _, u := range out {
-		result.Users = append(result.Users, domainToProto_User(u))
+	for _, u := range out.Items {
+		result.Users = append(result.Users, toProto(u))
 	}
 
 	return result, nil

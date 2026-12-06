@@ -108,14 +108,14 @@ func TestCreateUser(t *testing.T) {
 			input: CreateUserRequest{
 				Name: "", Email: "alice@example.com",
 			},
-			wantErr: domainErr.ErrInvalidName,
+			wantErr: domainErr.ErrNameIsRequired,
 		},
 		{
 			name: "invalid email",
 			input: CreateUserRequest{
 				Name: "Alice", Email: "invalid-email",
 			},
-			wantErr: domainErr.ErrInvalidEmail,
+			wantErr: domainErr.ErrEmailIsInvalid,
 		},
 	}
 
@@ -125,12 +125,8 @@ func TestCreateUser(t *testing.T) {
 			publisher := &mockPublisher{}
 			service := NewService(repo, publisher)
 
-			input := & CreateUserRequest{
-				Name: tt.input.Name,
-				Email: tt.input.Email,
-			}
 			output, err := service.Create(
-				context.Background(), input,
+				context.Background(), tt.input,
 			)
 
 			if tt.wantErr != nil {

@@ -22,7 +22,7 @@ func NewProductRepository(db *sql.DB) *ProductRepository {
 
 func (r *ProductRepository) Create(ctx context.Context, p *domain.Product) error {
 	return mapError(r.q.CreateProduct(ctx, queries.CreateProductParams{
-		ID: uuid.NewString(), Name: p.Name, Price: p.Price, 
+		ID: p.ID.String(), Name: p.Name, Price: p.Price, 
 		CreatedAt: p.CreatedAt, UpdatedAt: p.UpdatedAt,
 	}))
 }
