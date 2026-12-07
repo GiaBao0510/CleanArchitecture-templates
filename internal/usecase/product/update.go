@@ -6,7 +6,6 @@ import (
 
 	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/product"
-	apperror "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/apperror"
 )
 
 func (s *Service) Update(ctx context.Context, req UpdateProductRequest) (ProductResponse, error) {
@@ -32,7 +31,7 @@ func (s *Service) Update(ctx context.Context, req UpdateProductRequest) (Product
 
 	event := domain.NewEvent(domain.EventTypeProductUpdated, p)
 	if err := s.publish(ctx, event); err != nil {
-		return ProductResponse{}, apperror.New(apperror.Internal, "failed to publish product updated event", err)
+		return ProductResponse{}, mapError(err)
 	}
 
 	return toOutput(p), nil

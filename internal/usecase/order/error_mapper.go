@@ -14,10 +14,10 @@ func mapError(err error) error {
 
 	switch {
 	case errors.Is(err, domainErr.ErrNotNegative):
-		return apperror.New(apperror.Invalid, "invalid order data", err)
+		return apperror.From(err)
 	case errors.Is(err, domainErr.ErrNotFound):
-		return apperror.New(apperror.NotFound, "order not found", err)
+		return apperror.From(err)
 	default:
-		return apperror.New(apperror.Internal, "internal server error", err)
+		return apperror.From(err)
 	}
 }

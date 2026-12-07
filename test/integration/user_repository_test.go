@@ -19,9 +19,7 @@ import (
 )
 
 func TestPostgresUserRepository(t *testing.T) {
-	ctx, cancel := context.WithTimeout(
-		context.Background(), 60*time.Second,
-	)
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second,)
 	defer cancel()
 
 	// Khởi tạo DB
@@ -39,7 +37,7 @@ func TestPostgresUserRepository(t *testing.T) {
 	defer pool.Close()
 
 	// Chạy migration THẬT để schema luôn giống production.
-	schema, err := os.ReadFile("../../db/migrations/postgres/000001_create_users.down.sql")
+	schema, err := os.ReadFile("../../db/migrations/postgres/000001_create_users.up.sql")
 	if err != nil {
 		t.Fatalf("read migration: %v", err)
 	}

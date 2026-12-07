@@ -5,7 +5,6 @@ import (
 
 	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/order"
-	apperror "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/apperror"
 	"github.com/google/uuid"
 )
 
@@ -24,7 +23,7 @@ func (s *Service) Delete(ctx context.Context, id uuid.UUID) error {
 
 	event := domain.NewEvent(domain.EventTypeOrderDeleted, o)
 	if err := s.publish(ctx, event); err != nil {
-		return apperror.New(apperror.Internal, "failed to publish order deleted event", err)
+		return mapError(err)
 	}
 	return nil
 }

@@ -16,10 +16,10 @@ func mapError(err error) error {
 	case errors.Is(err, domainErr.ErrNameIsRequired),
 		errors.Is(err, domainErr.ErrEmailIsRequired),
 		errors.Is(err, domainErr.ErrNotNegative):
-		return apperror.New(apperror.Invalid, "invalid product data", err)
+		return apperror.From(err)
 	case errors.Is(err, domainErr.ErrNotFound):
-		return apperror.New(apperror.NotFound, "product not found", err)
+		return apperror.From(err)
 	default:
-		return apperror.New(apperror.Internal, "internal server error", err)
+		return apperror.From(err)
 	}
 }

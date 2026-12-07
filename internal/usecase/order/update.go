@@ -6,7 +6,6 @@ import (
 
 	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/order"
-	apperror "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/apperror"
 )
 
 func (s *Service) Update(ctx context.Context, req UpdateOrderRequest) (OrderResponse, error) {
@@ -32,7 +31,7 @@ func (s *Service) Update(ctx context.Context, req UpdateOrderRequest) (OrderResp
 
 	event := domain.NewEvent(domain.EventTypeOrderUpdated, o)
 	if err := s.publish(ctx, event); err != nil {
-		return OrderResponse{}, apperror.New(apperror.Internal, "failed to publish order updated event", err)
+		return OrderResponse{}, mapError(err)
 	}
 
 	return toOutput(o), nil

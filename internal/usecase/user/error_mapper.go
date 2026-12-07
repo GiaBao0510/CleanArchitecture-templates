@@ -24,29 +24,17 @@ func mapError(err error) error {
 		errors.Is(err, domainErr.ErrEmailIsRequired),
 		errors.Is(err, domainErr.ErrEmailIsInvalid),
 		errors.Is(err, shared.ErrInvalidData):
-		return apperror.New(apperror.Invalid, err.Error(), err)
+		return apperror.From(err)
 
 	case errors.Is(err, domainErr.ErrNotFound):
-		return apperror.New(
-			apperror.NotFound,
-			"user not found",
-			err,
-		)
+		return apperror.From(err)
 
 	case errors.Is(err, domainErr.ErrEmailIsAlreadyUsed),
 		errors.Is(err, shared.ErrAlreadyExists),
 		errors.Is(err, shared.ErrEmailAlreadyExists):
-		return apperror.New(
-			apperror.Conflict,
-			"email already exists",
-			err,
-		)
+		return apperror.From(err)
 
 	default:
-		return apperror.New(
-			apperror.Internal,
-			"internal server error",
-			err,
-		)
+		return apperror.From(err)
 	}
 }

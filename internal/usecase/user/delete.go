@@ -3,13 +3,12 @@ package user
 import (
 	"context"
 
-	apperror "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/apperror"
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
 	"github.com/google/uuid"
 )
 
 func (s *Service) Delete(ctx context.Context, id uuid.UUID) error {
-	
+
 	// Lấy thông tin người dùng từ repository
 	u, err := s.repo.GetByID(ctx, id)
 	if err != nil {
@@ -18,7 +17,7 @@ func (s *Service) Delete(ctx context.Context, id uuid.UUID) error {
 
 	// Xóa người dùng trong repository
 	if err := s.repo.Delete(ctx, id); err != nil {
-		return apperror.New(apperror.Internal, "failed to delete user", err)
+		return mapError(err)
 	}
 
 	// phát sự kiện

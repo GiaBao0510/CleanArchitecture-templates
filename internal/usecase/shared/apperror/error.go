@@ -45,8 +45,6 @@ func From(err error) error {
 		return New(NotFound, "resource not found", err)
 	case errors.Is(err, shared.ErrAlreadyExists), errors.Is(err, shared.ErrConflict):
 		return New(Conflict, "resource conflict", err)
-	case errors.Is(err, shared.ErrInvalid), errors.Is(err, shared.ErrInvalidData):
-		return New(Invalid, err.Error(), err)
 	default:
 		return New(Internal, "internal error", err)
 	}
