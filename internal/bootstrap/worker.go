@@ -21,20 +21,19 @@ type Worker struct {
 
 type LoggingUserEventHandler[T any] struct {
 	logger *zap.Logger
-	name string
 }
 
 // NewLoggingUserEventHandler tạo LoggingUserEventHandler.
 func NewLoggingEventHandler[T any](name string, logger *zap.Logger) *LoggingUserEventHandler[T] {
-	return &LoggingUserEventHandler[T]{logger: logger}
+	return &LoggingUserEventHandler[T]{logger: logger.With(zap.String("aggregate", name))}
 }
-
+ 
 // hàm HandlerUserEvent đây là 1 background dùng để xử lý sự kiện của user
 func (h *LoggingUserEventHandler[T]) Handle(ctx context.Context, event shared.Event[T] ) error {
-	h.logger.Info("user event received",
+	h.logger.Info("event received",
 		zap.String("event_id", event.ID.String()),
 		zap.String("event_type", string(event.Type)),
-		zap.String("user_id", event.AggregateID.String()),
+		zap.String("aggregate_id", event.AggregateID.String()),
 	)
 	return nil
 }

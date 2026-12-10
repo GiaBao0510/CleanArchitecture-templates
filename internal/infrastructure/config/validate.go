@@ -8,7 +8,7 @@ import (
 
 var (
 	validEnvironments = []string{"local", "development", "staging", "production"}
-	validDBDrivers    = []string{"postgres", "mysql", "sqlite", "sqlserver"} // MariaDB dùng driver "mysql"
+	validDBDrivers    = []string{"postgres", "mysql"} // MariaDB dùng driver "mysql"
 	validLogLevels    = []string{"debug", "info", "warn", "error"}
 	validLogFormats   = []string{"json", "text"}
 )

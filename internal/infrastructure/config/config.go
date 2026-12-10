@@ -55,7 +55,6 @@ type DatabaseConfig struct {
 	ConnMaxIdleTime time.Duration `yaml:"conn_max_idle_time"` // Thời gian tối đa mà một kết nối có thể nhàn rỗi trước khi bị đóng
 	ConnectTimeout  time.Duration `yaml:"connect_timeout"`    // Thời gian chờ kết nối cơ sở dữ liệu
 
-	MaxLifetime  time.Duration `yaml:"max_lifetime"`  // Thời gian sống tối đa của một kết nối
 	QueryTimeout time.Duration `yaml:"query_timeout"` // Thời gian chờ tối đa cho một truy vấn cơ sở dữ liệu
 
 	MaxOpenConns int `yaml:"max_open_conns"` // Số lượng kết nối tối đa mở ra

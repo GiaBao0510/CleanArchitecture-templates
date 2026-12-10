@@ -1,0 +1,81 @@
+# ============================================================
+# GolangCI-Lint Configuration
+# Version: golangci-lint v2
+# Mục đích: Kiểm tra chất lượng code và bảo vệ kiến trúc
+# Clean Architecture.
+# ============================================================
+
+# Phiên bản cấu trúc file cấu hình GolangCI-Lint
+version: "2"
+linters:              # công cụ phân tích source code nhằm phát hiện vấn đề
+  
+  # Bật nhóm linter mặc định (standard):
+  # - errcheck: Phát hiện error bị bỏ qua.
+  # - govet: Phát hiện code có khả năng gây lỗi.
+  # - ineffassign: Phát hiện phép gán không có tác dụng.
+  # - staticcheck: Phân tích lỗi và code không tốt.
+  # - unused: Phát hiện biến, hàm, type không được sử dụng.
+  default: standard
+
+   # Bật thêm các linter ngoài nhóm mặc định.
+  enable:
+    - errorlint  # Kiểm tra cách xử lý error wrapping trong Go.
+    - gosec      # Phát hiện các vấn đề bảo mật tiềm ẩn.
+    - misspell   # Kiểm tra lỗi chính tả trong source code.
+    - revive     # Kiểm tra coding convention và phong cách viết Go.
+    - noctx      # Phát hiện lời gọi hàm thiếu context phù hợp.
+    - bodyclose  # Kiểm tra việc đóng HTTP response body.
+    - unconvert  # Phát hiện chuyển đổi kiểu dữ liệu không cần thiết.
+    - depguard   # Kiểm soát package được phép import giữa các layer.
+  
+  settings:
+    depguard:
+      rules:
+
+        # ----------------------------------------------------
+        # RULE 1: Domain phải độc lập với Infrastructure.
+        # Domain chỉ chứa business logic và các abstraction
+        # cốt lõi, không phụ thuộc vào công nghệ bên ngoài.
+        # ----------------------------------------------------
+        domain-is-pure:
+          file: ["**/internal/domain/**"]
+          deny:
+            - {pkg: github.com/jackc, desc: "domain không import driver DB"}
+            - {pkg: github.com/redis, desc: "domain không import Redis"}
+            - {pkg: github.com/segmentio, desc: "domain không import Kafka"}
+            - {pkg: google.golang.org/grpc, desc: "domain không import gRPC"}
+            - {pkg: github.com/go-chi, desc: "domain không import HTTP router"}
+            - {pkg: github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter, desc: "domain không phụ thuộc adapter"}
+        
+        # ----------------------------------------------------
+        # RULE 2: Usecase chỉ phụ thuộc vào Domain và các Port.
+        # Không được phụ thuộc trực tiếp vào implementation
+        # của Database, Cache, Message Broker hoặc Infrastructure.
+        # ----------------------------------------------------
+        usecase-is-pure:
+          # Áp dụng cho internal/usecase/, ngoại trừ file test.
+          files: ["**internal/usecase**","!**/*_test.go"]
+          deny:
+            - {pkg: github.com/jackc, desc: "usecase chỉ dùng port"}
+            - {pkg: github.com/redis, desc: "usecase chỉ dùng port"}
+            - {pkg: github.com/segmentio, desc: "usecase chỉ dùng port"}
+            - {pkg: github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter, desc: "usecase không phụ thuộc adapter"}
+            - {pkg: github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure, desc: "usecase không phụ thuộc infrastructure"}
+  
+  # Loại trừ thư mục chứa code được tự động sinh (generated code)
+  # khỏi quá trình kiểm tra của các linter.
+  exclusions:
+    paths: [gen]
+
+# ============================================================
+# FORMATTERS
+# Công cụ tự động chuẩn hóa cách trình bày source code.
+# ============================================================
+formatters:
+  enable:
+    - gofmt     # Format code theo chuẩn chính thức của Go.
+    - goimports # Format code và tự động quản lý import.
+
+  # Không format các file được sinh tự động trong thư mục gen.
+  exclusions:
+    paths: [gen]

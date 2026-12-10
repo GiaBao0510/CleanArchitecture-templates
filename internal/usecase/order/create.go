@@ -15,17 +15,14 @@ func (s *Service) Create(ctx context.Context, input *domain.Order) (OrderRespons
 
 	o, err := domain.NewOrder(*input)
 	if err != nil {
-		return OrderResponse{}, mapError(err)
+		return OrderResponse{}, apperror.From(err)
 	}
 
 	if err := s.repo.Create(ctx, o); err != nil {
-		return OrderResponse{}, mapError(err)
+		return OrderResponse{}, apperror.From(err)
 	}
 
-	event := domain.NewEvent(domain.EventTypeOrderCreated, o)
-	if err := s.publish(ctx, event); err != nil {
-		return OrderResponse{}, apperror.New(apperror.Internal, "failed to publish order created event", err)
-	}
+	s.publish(ctx, domain.NewEvent(domain.EventTypeOrderCreated, o))
 
 	return toOutput(o), nil
 }

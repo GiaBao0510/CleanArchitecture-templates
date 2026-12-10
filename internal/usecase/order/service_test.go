@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"log/slog"
 
 	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/order"
@@ -62,7 +63,8 @@ func TestOrderServiceLifecycle(t *testing.T) {
 	ctx := context.Background()
 	repo := &testRepository{}
 	publisher := &testPublisher{}
-	service := NewService(repo, publisher)
+	log := slog.Logger{}
+	service := NewService(repo, publisher, &log)
 
 	created, err := service.Create(ctx, &domain.Order{Quantity: 2, Total: 15})
 	if err != nil {
@@ -103,7 +105,8 @@ func TestOrderServiceLifecycle(t *testing.T) {
 func TestOrderServiceRejectsInvalidCreate(t *testing.T) {
 	repo := &testRepository{}
 	publisher := &testPublisher{}
-	service := NewService(repo, publisher)
+	log := slog.Logger{}
+	service := NewService(repo, publisher, &log)
 
 	_, err := service.Create(context.Background(), &domain.Order{Quantity: -1})
 	if !errors.Is(err, domainErr.ErrNotNegative) {

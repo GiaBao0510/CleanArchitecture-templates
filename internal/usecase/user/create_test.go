@@ -3,10 +3,11 @@ package user
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"testing"
 
-	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
 	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
+	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
 	"github.com/google/uuid"
 )
 
@@ -119,11 +120,12 @@ func TestCreateUser(t *testing.T) {
 		},
 	}
 
+	log := slog.Logger{}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			repo := newMockRepository()
 			publisher := &mockPublisher{}
-			service := NewService(repo, publisher)
+			service := NewService(repo, publisher, &log)
 
 			output, err := service.Create(
 				context.Background(), tt.input,

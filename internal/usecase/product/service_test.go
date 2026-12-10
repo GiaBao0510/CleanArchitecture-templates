@@ -3,6 +3,7 @@ package product
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"testing"
 
 	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
@@ -62,7 +63,8 @@ func TestProductServiceLifecycle(t *testing.T) {
 	ctx := context.Background()
 	repo := &testRepository{}
 	publisher := &testPublisher{}
-	service := NewService(repo, publisher)
+	log := slog.Logger{}
+	service := NewService(repo, publisher, &log)
 
 	created, err := service.Create(ctx, &domain.Product{Name: "Widget", Price: 15})
 	if err != nil {
@@ -103,7 +105,8 @@ func TestProductServiceLifecycle(t *testing.T) {
 func TestProductServiceRejectsInvalidCreate(t *testing.T) {
 	repo := &testRepository{}
 	publisher := &testPublisher{}
-	service := NewService(repo, publisher)
+	log := slog.Logger{}
+	service := NewService(repo, publisher, &log)
 
 	_, err := service.Create(context.Background(), &domain.Product{Price: 1})
 	if !errors.Is(err, domainErr.ErrNameIsRequired) {

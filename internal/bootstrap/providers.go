@@ -3,8 +3,8 @@ package bootstrap
 import (
 	"context"
 	"fmt"
-
-	"database/sql"
+	"log/slog"
+	"os"
 
 	"github.com/redis/go-redis/v9"
 	"github.com/segmentio/kafka-go"
@@ -34,63 +34,46 @@ import (
 //
 // Hàm này là nơi lựa chọn PostgreSQL hoặc MySQL.
 // Database connection chỉ được khởi tạo một lần.
-func NewRepositoryBundle(cfg *config.Config, logger *zap.Logger) (*RepositoryBundle, func(), error) {
+func NewRepositoryBundle(ctx context.Context,cfg *config.Config, logger *zap.Logger) (*RepositoryBundle, func(), error) {
 
 	// Dựa vào driver được cấu hình trong cfg.Database.Driver để chọn implementation phù hợp
 	switch cfg.Database.Driver {
 
 	case "postgres":
-		// Khởi tạo postgresql
-		db, err := database.NewPostgresDB(context.Background(), &cfg.Database)
+		// Khởi tạo postgresql & bao gồm ping bên trong
+		pool, err := database.NewPostgresDB(context.Background(), &cfg.Database)
 		if err != nil {
 			return nil, nil, fmt.Errorf("create postgres pool: %w", err)
 		}
 
-		// Kiểm tra kết nối ngay khi khởi động
-		if err := db.Ping(context.Background()); err != nil {
-			db.Close()
-			return nil, nil, fmt.Errorf("ping postgres: %w", err)
-		}
+		return &RepositoryBundle{
+			User:    postgresql.NewUserRepository(pool),
+			Order:   postgresql.NewOrderRepository(pool),
+			Product: postgresql.NewProductRepository(pool),
+		}, func() {logger.Info("Closing PostgreSQL connection"); pool.Close()}, nil
 
-		// Khởi tạo repository postgresql
-		repositories := &RepositoryBundle{
-			User:    postgresql.NewUserRepository(db),
-			Order:   postgresql.NewOrderRepository(db),
-			Product: postgresql.NewProductRepository(db),
-		}
 
-		cleanup := func() {
-			logger.Info("Closing PostgreSQL connection")
-			db.Close()
-		}
-
-		return repositories, cleanup, nil
 
 	case "mysql":
-		db, err := sql.Open("mysql", cfg.Database.DSN)
+		db, err := database.NewMySQLDB(ctx, &cfg.Database)
 		if err != nil {
 			return nil, nil, fmt.Errorf("connect mysql: %w", err)
 		}
 
 		// Khởi tạo repository mysql
-		repositories := &RepositoryBundle{
+		return &RepositoryBundle{
 			User:    mysql.NewUserRepository(db),
 			Order:   mysql.NewOrderRepository(db),
 			Product: mysql.NewProductRepository(db),
-		}
-
-		cleanup := func() {
+		}, func() {
 			logger.Info("Closing MySQL connection")
 
 			if err := db.Close(); err != nil {
 				logger.Error("Failed to close MySQL connection", zap.Error(err))
 			}
-		}
-		return repositories, cleanup, nil
-
-	default:
-		return nil, nil, fmt.Errorf("unsupported database driver: %s", cfg.Database.Driver)
+		}, nil
 	}
+	return nil, nil, fmt.Errorf("unsupported database driver: %s", cfg.Database.Driver)
 }
 
 // Thiết lập redis cache cho mỗi repo: User, Order, Product,....
@@ -167,6 +150,17 @@ func ProvideGRPCServerOptions(cfg *config.Config) []grpc.ServerOption {
 	}
 
 	return options
+}
+
+func ProvideSlog(cfg *config.Config) *slog.Logger{
+	level := slog.LevelInfo
+	_ = level.UnmarshalText([]byte(cfg.Log.Level)) // "debug" | "info" | "warn" | "error"
+	opts := &slog.HandlerOptions{Level: level}
+	if cfg.Log.Format == "json" {
+		return slog.New(slog.NewJSONHandler(os.Stdout, opts))
+	}
+
+	return slog.New(slog.NewTextHandler(os.Stdout, opts))
 }
 
 // Định nghĩa các Provider Event cho từng Domain

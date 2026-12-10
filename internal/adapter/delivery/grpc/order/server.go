@@ -8,7 +8,6 @@ import (
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/order"
 	uc "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/order"
 	grpcerrors "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/grpc/errors"
-	"github.com/google/uuid"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -58,7 +57,7 @@ func (s *Server) CreateOrder(ctx context.Context, req *pb.CreateOrderRequest) (*
 
 // get
 func(s *Server) GetOrder(ctx context.Context, req *pb.GetOrderRequest) (*pb.OrderResponse, error) {
-	id, err := uuid.Parse(req.GetId())
+	id, err := grpcerrors.ParseID(req.GetId())
 	if err != nil {
 		return nil, grpcerrors.Map(err)
 	}
@@ -93,7 +92,7 @@ func(s *Server) ListOrder(ctx context.Context, req *pb.ListOrdersRequest) (*pb.L
 
 // UpdateOrder implements Order.OrderServiceServer.
 func(s *Server) UpdateOrder( ctx context.Context, req *pb.UpdateOrderRequest) (*pb.OrderResponse, error) {
-	id, err := uuid.Parse(req.GetId())
+	id, err := grpcerrors.ParseID(req.GetId())
 	if err != nil {
 		return nil, grpcerrors.Map(err)
 	}
@@ -111,7 +110,7 @@ func(s *Server) UpdateOrder( ctx context.Context, req *pb.UpdateOrderRequest) (*
 }
 
 func(s *Server) DeleteOrder( ctx context.Context, req *pb.DeleteOrderRequest) (*pb.DeleteOrderResponse, error) {
-	id, err := uuid.Parse(req.GetId())
+	id, err := grpcerrors.ParseID(req.GetId())
 	if err != nil {
 		return nil, grpcerrors.Map(err)
 	}

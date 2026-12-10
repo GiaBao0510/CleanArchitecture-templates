@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/shared"
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
 	repository "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/repository/persistence/postgresql"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/user"
@@ -55,18 +55,6 @@ func TestPostgresUserRepository(t *testing.T) {
 
 	// Minimal schema for this repository test.
 	// Full migration testing should run actual migration files.
-	_, err = pool.Exec(ctx, `
-		CREATE TABLE user(
-			id UUID PRIMARY KEY,
-			name VARCHAR(100) NOT NULL,
-			email VARCHAR(100) NOT NULL,
-			created_at TIMESTAMPTZ NOT NULL,
-			updated_at TIMESTAMPTZ NOT NULL
-		)	
-	`)
-	if err != nil {
-		t.Fatalf("create schema: %v", err)
-	}
 
 	repo := repository.NewUserRepository(pool)
 
@@ -104,7 +92,7 @@ func TestPostgresUserRepository(t *testing.T) {
 		}
 
 		err = repo.Create(ctx, duplicate)
-		if !errors.Is(err, domainErr.ErrDuplicate) {
+		if !errors.Is(err, shared.ErrAlreadyExists) {
 			t.Fatalf(
 				"expected ErrEmailExists, got %v", err,
 			)
@@ -118,7 +106,7 @@ func TestPostgresUserRepository(t *testing.T) {
 
 		// Kiểm tra lại 1 lần nữa xem có tồn tại sau khi xóa không
 		_, err := repo.GetByID(ctx, u.ID)
-		if !errors.Is(err, domainErr.ErrNotFound) {
+		if !errors.Is(err, shared.ErrAlreadyExists) {
 			t.Fatalf(
 				"expected ErrNotFound, got %v", err,
 			)

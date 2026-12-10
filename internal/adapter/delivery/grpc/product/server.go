@@ -7,7 +7,6 @@ import (
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/product"
 	uc "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/product"
 	grpcerrors "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/grpc/errors"
-	"github.com/google/uuid"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -57,7 +56,7 @@ func (s *Server) CreateProduct(ctx context.Context, req *pb.CreateProductRequest
 
 // get
 func(s *Server) GetProduct(ctx context.Context, req *pb.GetProductRequest) (*pb.ProductResponse, error) {
-	id, err := uuid.Parse(req.GetId())
+	id, err := grpcerrors.ParseID(req.GetId())
 	if err != nil {
 		return nil, grpcerrors.Map(err)
 	}
@@ -92,7 +91,7 @@ func(s *Server) ListProduct(ctx context.Context, req *pb.ListProductsRequest) (*
 
 // UpdateProduct implements Product.ProductServiceServer.
 func(s *Server) UpdateProduct( ctx context.Context, req *pb.UpdateProductRequest) (*pb.ProductResponse, error) {
-	id, err := uuid.Parse(req.GetId())
+	id, err := grpcerrors.ParseID(req.GetId())
 	if err != nil {
 		return nil, grpcerrors.Map(err)
 	}
@@ -110,7 +109,7 @@ func(s *Server) UpdateProduct( ctx context.Context, req *pb.UpdateProductRequest
 }
 
 func(s *Server) DeleteProduct( ctx context.Context, req *pb.DeleteProductRequest) (*pb.DeleteProductResponse, error) {
-	id, err := uuid.Parse(req.GetId())
+	id, err := grpcerrors.ParseID(req.GetId())
 	if err != nil {
 		return nil, grpcerrors.Map(err)
 	}

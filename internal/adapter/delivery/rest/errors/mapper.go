@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	appError "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/apperror"
+	"github.com/GiaBao0510/CleanArchitecture-templates/pkg/constant"
 )
 
 // Chuyển lỗi ứng dung sang mã trạng thái HTTP và thông điệp lỗi tương ứng
@@ -15,7 +16,7 @@ func Status(err error) int {
 	switch {
 	case errors.Is(err, context.Canceled):
 		// 499 là convention của một số proxy, không phải status chuẩn của net/http.
-		return http.StatusRequestTimeout // Client Closed Request
+		return constant.StatusClientClosedRequest // Client Closed Request
 	case errors.Is(err, context.DeadlineExceeded):
 		return http.StatusGatewayTimeout // Request Timeout
 	}
@@ -33,4 +34,9 @@ func Status(err error) int {
 	default:
 		return http.StatusInternalServerError
 	}
+}
+
+// BadRequest tạo lỗi 400 cho dữ liệu đầu vào sai ở tầng delivery (JSON hỏng, query sai)
+func BadRequest(msg string, cause error) error {
+	return appError.New(appError.BadRequest, msg, cause)
 }

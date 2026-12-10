@@ -2,10 +2,8 @@ package redis
 
 import (
 	"context"
-	"errors"
 
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
-	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
 	usecase "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/user"
 	"github.com/google/uuid"
 )
@@ -62,7 +60,8 @@ func (r *CachedUserRepository) Update(ctx context.Context, u *domain.User) error
 	if err := r.next.Update(ctx, u); err != nil {
 		return err
 	}
-	return r.cache.Delete(ctx, u.ID.String())
+	r.invalidate(ctx, u.ID)
+	return nil
 } 
 
 func (r *CachedUserRepository) Delete(ctx context.Context, id uuid.UUID) error {
@@ -70,11 +69,13 @@ func (r *CachedUserRepository) Delete(ctx context.Context, id uuid.UUID) error {
 		return err
 	}
 
-	err := r.cache.Delete(ctx, id.String())
-	if errors.Is(err, domainErr.ErrNotFound) {
-		return nil
-	}
-
-	return err
+	r.invalidate(ctx, id)
+	return nil
 }
 
+// Hàm này thực hiện xóa khỏi Cache và đồng thời báo lỗi nếu xóa thất bại
+func(r *CachedUserRepository) invalidate(ctx context.Context, id uuid.UUID) {
+	if err := r.cache.Delete(ctx, id.String()); err != nil {
+		r.log.WarnContext(ctx, "invalidate user cache failed", "id", id, "error", err)
+	}
+}

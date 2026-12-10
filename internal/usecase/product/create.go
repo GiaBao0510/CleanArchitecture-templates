@@ -15,17 +15,14 @@ func (s *Service) Create(ctx context.Context, input *domain.Product) (ProductRes
 
 	p, err := domain.NewProduct(*input)
 	if err != nil {
-		return ProductResponse{}, mapError(err)
+		return ProductResponse{}, apperror.From(err)
 	}
 
 	if err := s.repo.Create(ctx, p); err != nil {
-		return ProductResponse{}, mapError(err)
+		return ProductResponse{}, apperror.From(err)
 	}
 
-	event := domain.NewEvent(domain.EventTypeProductCreated, p)
-	if err := s.publish(ctx, event); err != nil {
-		return ProductResponse{}, apperror.New(apperror.Internal, "failed to publish product created event", err)
-	}
+	s.publish(ctx, domain.NewEvent(domain.EventTypeProductCreated, p))
 
 	return toOutput(p), nil
 }

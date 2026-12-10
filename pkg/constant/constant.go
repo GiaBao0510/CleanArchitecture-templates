@@ -8,3 +8,8 @@ const (
 	EventTypeUserUpdated EventType = "user.updated"
 	EventTypeUserDeleted EventType = "user.deleted"
 )
+
+// Thông tin các quy ước
+const (
+	StatusClientClosedRequest = 499
+)

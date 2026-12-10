@@ -3,11 +3,13 @@ package errors
 import (
 	"encoding/json"
 	"net/http"
+
 	appError "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/apperror"
+	"github.com/GiaBao0510/CleanArchitecture-templates/pkg/constant"
 )
 
 type ErrorResponse struct {
-	Code string `json:"code"`
+	Code    string `json:"code"`
 	Message string `json:"message"`
 }
 
@@ -17,7 +19,12 @@ func Write(w http.ResponseWriter, err error) {
 	message := "internal server error"
 	code := "INTERNAL"
 
-	if status < 500 {
+	switch {
+	case status == constant.StatusClientClosedRequest:
+		message, code = "request canceled", "CANCELED"
+	case status == http.StatusGatewayTimeout:
+		message, code = "request timeout", "TIMEOUT"
+	case status < 500:
 		message = err.Error()
 		code = string(appError.KindOf(err))
 	}
@@ -26,7 +33,7 @@ func Write(w http.ResponseWriter, err error) {
 	w.WriteHeader(status)
 
 	_ = json.NewEncoder(w).Encode(ErrorResponse{
-		Code: code,
+		Code:    code,
 		Message: message,
 	})
 }

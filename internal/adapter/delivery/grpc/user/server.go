@@ -7,7 +7,6 @@ import (
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
 	uc "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/user"
 	grpcerrors "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/grpc/errors"
-	"github.com/google/uuid"
 	"google.golang.org/protobuf/types/known/timestamppb"
 ) 
 
@@ -58,7 +57,7 @@ func(s *Server) CreateUser( ctx context.Context, req *pb.CreateUserRequest) (*pb
 
 // GetUser implements user.UserServiceServer.
 func(s *Server) GetUser( ctx context.Context, req *pb.GetUserRequest) (*pb.UserResponse, error) {
-	id , err := uuid.Parse(req.GetId())
+	id , err := grpcerrors.ParseID(req.GetId())
 	if err != nil {
 		return nil, grpcerrors.Map(err)
 	}
@@ -95,7 +94,7 @@ func(s *Server) ListUser( ctx context.Context, req *pb.ListUserRequest) (*pb.Lis
 
 // UpdateUser implements user.UserServiceServer.
 func(s *Server) UpdateUser( ctx context.Context, req *pb.UpdateUserRequest) (*pb.UserResponse, error) {
-	id, err := uuid.Parse(req.GetId())
+	id, err := grpcerrors.ParseID(req.GetId())
 	if err != nil {
 		return nil, grpcerrors.Map(err)
 	}
@@ -113,7 +112,7 @@ func(s *Server) UpdateUser( ctx context.Context, req *pb.UpdateUserRequest) (*pb
 }
 
 func(s *Server) DeleteUser( ctx context.Context, req *pb.DeleteUserRequest) (*pb.DeleteUserResponse, error) {
-	id, err := uuid.Parse(req.GetId())
+	id, err := grpcerrors.ParseID(req.GetId())
 	if err != nil {
 		return nil, grpcerrors.Map(err)
 	}

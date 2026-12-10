@@ -1,10 +1,10 @@
 package order
 
-import ( 
+import (
 	"time"
 
-	"github.com/google/uuid"
 	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
+	"github.com/google/uuid"
 )
 
 type Order struct {
@@ -15,30 +15,39 @@ type Order struct {
 	UpdatedAt time.Time
 }
 
-func NewOrder(p Order) (*Order, error){
+func NewOrder(quantity int, total float64) (*Order, error){
 	
-	if err := validation(p); err != nil {
+	if err := validation(quantity, total); err != nil {
 		return nil, err
 	}
 
 	now := time.Now().UTC()
 	return &Order{
 		ID: uuid.New(),
-		Quantity: p.Quantity,
-		Total: p.Total,
+		Quantity: quantity,
+		Total: total,
 		CreatedAt: now,
 		UpdatedAt: now,
 	}, nil
 }
 
-func validation(p Order) error{
-	if p.Quantity < 0 {
+func validation(quantity int, total float64) error{
+	if quantity < 0 {
 		return domainErr.ErrNotNegative
 	}
 
-	if p.Total < 0 {
+	if total < 0 {
 		return domainErr.ErrNotNegative
 	}
 
+	return nil
+}
+
+func (o *Order) Update(quantity int, total float64) error {
+	if err := validation(quantity, total); err != nil {
+		return err
+	}
+
+	o.Quantity, o.Total, o.UpdatedAt = quantity, total, time.Now()
 	return nil
 }

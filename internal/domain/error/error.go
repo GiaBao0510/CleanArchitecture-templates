@@ -1,17 +1,11 @@
 package error
 
-import "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/shared"
+import (
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/shared"
+)
 
-type kindError struct{
-	msg string
-	kind error
-}
-
-func(e *kindError) Error() string {return e.msg}
-func(e *kindError) Unwrap() error {return e.kind}
-
-func invalid(msg string) error {return &kindError{msg: msg, kind: shared.ErrInvalid}}
-func exists(msg string) error {return &kindError{msg: msg, kind: shared.ErrAlreadyExists}}
+func invalid(msg string) error { return shared.NewError(shared.ErrInvalid, msg) }
+func exists(msg string) error  { return shared.NewError(shared.ErrAlreadyExists, msg) }
 
 var (
 	// Loại INVALID (HTTP 422)

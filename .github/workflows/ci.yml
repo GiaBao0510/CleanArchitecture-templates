@@ -1,0 +1,87 @@
+# Tên Workflow hiển thị
+name: ci
+
+# ============================================================
+# TRIGGERS - SỰ KIỆN KÍCH HOẠT WORKFLOW
+# Quy định thời điểm GitHub Actions sẽ chạy CI.
+# ============================================================
+on:
+  push: { branches: [main] }    # Chạy CI khi có commit mới được push lên branch main.
+  pull_request:                  # Chạy CI khi có sự kiện Pull Request. Mặc định áp dụng cho các target branch
+
+# ============================================================
+# JOBS - CÁC CÔNG VIỆC CẦN THỰC HIỆN
+# Mỗi Job chạy trên một runner riêng biệt.
+# Các Job mặc định có thể chạy song song.
+# ============================================================
+jobs:
+
+  # ----------------------------------------------------------
+  # JOB 1: TEST
+  # Kiểm tra format, static analysis và unit test.
+  # ----------------------------------------------------------
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # Bước 1: Checkout source code từ repository về runner.
+      - uses: actions/checkout@v4
+
+      # Bước 2: Cài đặt và thiết lập môi trường Go
+      - uses: actions/setup-go@v5
+        with: 
+            go-version-file: go.mod # Đọc phiên bản Go từ file go.mod của project.
+            cache: true             # Bật cache để tái sử dụng Go dependencies và build cache, để giảm thời gian chạy CI ở những lần tiếp theo
+      
+     # Bước 3: Kiểm tra format của các file Go.
+      - name: gofmt
+        run: |
+          # git ls-files '*.go': Lấy danh sách file Go được Git quản lý.
+          # grep -v '^gen/': Loại bỏ file thuộc thư mục gen/.
+          # gofmt -l: Liệt kê các file chưa được format.
+          # test -z: Đảm bảo kết quả rỗng (không có file lỗi format).
+          #
+          # Nếu có file chưa format, bước này sẽ thất bại.
+          test -z "$(gofmt -l $(git ls-files '*.go' | grep -v '^gen/'))"
+      
+      # Bước 4: Chạy go vet để phát hiện các lỗi tiềm ẩn
+      - run: go vet ./...
+
+      # Bước 5: Chạy Unit Test và kiểm tra Data Race.
+      - run: go test -race -cover ./internal/... ./cmd/...
+  
+  # ----------------------------------------------------------
+  # JOB 2: LINT
+  # Kiểm tra chất lượng source code bằng GolangCI-Lint.
+  # ----------------------------------------------------------
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - uses: golangci/golangci-lint-action@v8      #  Chạy GolangCI-Lint để phân tích source code.
+        with: { version: v2.1 }
+    
+  # ----------------------------------------------------------
+  # JOB 3: INTEGRATION TEST
+  # Kiểm tra khả năng phối hợp giữa các thành phần thực tế.
+  # ----------------------------------------------------------
+  integration:               # runner ubuntu có sẵn Docker cho testcontainers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Thiết lập môi trường Go.
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+
+      # Chạy Integration Test
+      - run: go test -tags=integration ./test/integration/...
+        # -tags=integration:
+        # Bật Build Tag integration để Go nhận diện
+        # và biên dịch những file test có khai báo:
+        # //go:build integration
+        #
+        # ./test/integration/...:
+        # Chạy tất cả test trong test/integration/
+        # và các thư mục con.

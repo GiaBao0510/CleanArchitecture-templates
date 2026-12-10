@@ -31,7 +31,7 @@ grpc:
   keepalive_time: 2h
   keepalive_timeout: 20s
   enable_reflection: true
-
+ 
 database:
   driver: postgres
   # DSN dev cục bộ; môi trường khác phải ghi đè bằng biến DB_DSN
@@ -64,14 +64,13 @@ redis:
 kafka:
   brokers:
     - localhost:9092
-    - localhost:9093
   client_id: go-clean-architecture-template
   topics:
     user: user.events
     order: order.events
     product: product.events
     dlq: events.dlq
-  dlq_topic: user.events.dlq
+  dlq_topic: topics.dlq
   worker_group_id: user-worker-group
   producer:
     required_acks: -1

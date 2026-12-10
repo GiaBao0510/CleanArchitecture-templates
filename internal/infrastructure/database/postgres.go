@@ -25,7 +25,7 @@ func NewPostgresDB(
 	// Cấu hình các tham số kết nối từ cấu hình
 	poolConfig.MaxConns = int32(cfg.MaxOpenConns)
 	poolConfig.MinConns = int32(cfg.MaxIdleConns)
-	poolConfig.MaxConnLifetime = cfg.MaxLifetime
+	poolConfig.MaxConnLifetime = cfg.ConnMaxLifetime
 	poolConfig.MaxConnIdleTime = cfg.ConnMaxIdleTime
 	poolConfig.ConnConfig.ConnectTimeout = cfg.ConnectTimeout
 	

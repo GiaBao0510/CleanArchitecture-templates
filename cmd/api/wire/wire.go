@@ -42,6 +42,7 @@ func InitializeAPI(
 		bootstrap.ProvideRedisConfig,
 		bootstrap.ProvideRedisClient,
 		bootstrap.ProvideKafkaWriter,
+		bootstrap.ProvideSlog,
 
 		// Repository cụ thể cho từng domain
 		bootstrap.ProvideUserRepository,

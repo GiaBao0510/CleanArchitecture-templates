@@ -49,7 +49,7 @@ sqlc:
 	sqlc generate -f configs/sqlc.mysql.yaml
 
 proto:
-	buf generate --template configs\buf.gen.yaml 
+	buf generate --template configs/buf.gen.yaml 
 
 test:
 	go test ./internal/... ./cmd/...
@@ -60,20 +60,20 @@ test-race:
 test-integration:
 	go test -tags=integration -v ./test/integration/...
 
-linit:
+lini:
 	golangci-lint run ./...
 
 migrate-up:
 	migrate -path db/migrations/postgres \
-		-database "$${DB_DNS}" up
+		-database "$${DB_DSN}" up
 
 migrate-down:
 	migrate -path db/migrations/postgres \
-		-database "$${DB_DNS}" down 1
+		-database "$${DB_DSN}" down 1
 
 kafka-topics:
 	@for t in user.events order.events product.events events.dlq; do \
 		docker compose -f deployments/docker/docker-compose.yml exec -T kafka \
 		/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
-		--create --if-not-exists --topic $$t --partitiions 3 --replication-factor 1; \
+		--create --if-not-exists --topic $$t --partitions 3 --replication-factor 1; \
 	done	

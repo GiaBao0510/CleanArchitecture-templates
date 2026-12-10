@@ -31,7 +31,7 @@ func Map(err error) error {
 	}
 
 	switch apperror.KindOf(err) {
-	case apperror.Invalid:
+	case apperror.Invalid, apperror.BadRequest:
 		return status.Error(
 			codes.InvalidArgument,
 			err.Error(),
@@ -48,7 +48,7 @@ func Map(err error) error {
 			codes.AlreadyExists,
 			err.Error(),
 		)
-
+		
 	default:
 		//Trả về lỗi liên quan chung chung. Không hiển thị chi tiết
 		return status.Error(
