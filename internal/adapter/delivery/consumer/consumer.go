@@ -37,10 +37,10 @@ func TypedHandler[T any](h EventHandler[T], allowedTypes ...string) MessageHandl
 	return func(ctx context.Context, msg kafka.Message) error {
 		var event shared.Event[T]
 		if err := json.Unmarshal(msg.Value, &event); err != nil {
-			return fmt.Errorf("decode event from topic %s: %w", msg.Topic, err)
+			return fmt.Errorf("decode event from topic %s: %w: %w", msg.Topic, ErrPermanent, err)
 		}
 		if _, ok := allowed[event.Type]; !ok{
-			return fmt.Errorf("unsupported event type %q on topic %s", event.Type, msg.Topic)
+			return fmt.Errorf("unsupported event type %q on topic %s: %w", event.Type, msg.Topic, ErrPermanent)
 		}
 		return h.Handle(ctx, event)
 	}
@@ -112,7 +112,7 @@ func(c *Consumer) process(ctx context.Context, msg kafka.Message) error {
 func (c *Consumer) dispatch( ctx context.Context, msg kafka.Message) error {
 	h, ok := c.handlers[msg.Topic]
 	if !ok {
-		return fmt.Errorf("no handler registered for topic %q", msg.Topic)
+		return fmt.Errorf("no handler registered for topic %q: %w", msg.Topic, ErrPermanent)
 	}
 
 	return h(ctx, msg)

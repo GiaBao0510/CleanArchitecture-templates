@@ -2,18 +2,14 @@ package product
 
 import (
 	"context"
-	"errors"
 
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/product"
 	apperror "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/apperror"
 )
 
-func (s *Service) Create(ctx context.Context, input *domain.Product) (ProductResponse, error) {
-	if input == nil {
-		return ProductResponse{}, apperror.New(apperror.BadRequest, "product is required", errors.New("nil product"))
-	}
+func (s *Service) Create(ctx context.Context, in CreateProductRequest) (ProductResponse, error) {
 
-	p, err := domain.NewProduct(*input)
+	p, err := domain.NewProduct(in.Name, in.Price)
 	if err != nil {
 		return ProductResponse{}, apperror.From(err)
 	}

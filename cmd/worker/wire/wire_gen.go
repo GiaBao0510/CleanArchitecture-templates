@@ -19,9 +19,15 @@ func InitializeWorker(cfg *config.Config, logger *zap.Logger) (*bootstrap.Worker
 	if err != nil {
 		return nil, nil, err
 	}
-	consumer := bootstrap.ProvideEventConsumer(cfg, reader, logger)
+	writer, cleanup2, err := bootstrap.ProviderDLQWriter(cfg, logger)
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	consumer := bootstrap.ProvideEventConsumer(cfg, reader, writer, logger)
 	worker := bootstrap.NewWorker(consumer, logger)
 	return worker, func() {
+		cleanup2()
 		cleanup()
 	}, nil
 }

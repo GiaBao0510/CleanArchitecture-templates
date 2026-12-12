@@ -106,7 +106,7 @@ func TestPostgresUserRepository(t *testing.T) {
 
 		// Kiểm tra lại 1 lần nữa xem có tồn tại sau khi xóa không
 		_, err := repo.GetByID(ctx, u.ID)
-		if !errors.Is(err, shared.ErrAlreadyExists) {
+		if !errors.Is(err, shared.ErrNotFound) {
 			t.Fatalf(
 				"expected ErrNotFound, got %v", err,
 			)

@@ -43,7 +43,7 @@ func domainToProto_Product(u *domain.Product) *pb.ProductResponse{
 
 // create
 func (s *Server) CreateProduct(ctx context.Context, req *pb.CreateProductRequest) (*pb.ProductResponse, error) {
-	out, err := s.service.Create(ctx, &domain.Product{
+	out, err := s.service.Create(ctx, uc.CreateProductRequest{
 		Name: req.GetName(),
 		Price: req.GetPrice(),
 	})

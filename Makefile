@@ -3,7 +3,7 @@
 	build-api build-worker \
 	wire sqlc proto \
 	test test-race test-integration \
-	lint migrate-up migrate-down
+	lint migrate-up migrate-down kafka-topics
 
 COMPOSE := docker compose -f deployments/docker/docker-compose.yml
 CONFIG_PATH ?= configs/local.yaml
@@ -60,7 +60,7 @@ test-race:
 test-integration:
 	go test -tags=integration -v ./test/integration/...
 
-lini:
+linit:
 	golangci-lint run ./...
 
 migrate-up:

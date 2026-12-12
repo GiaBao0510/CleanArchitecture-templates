@@ -107,12 +107,12 @@ func (c *Config) Validate() error {
 	seen := map[string]string{}
 	for _, t := range topics{
 		if t.value == ""{
-			add(t.name + " is required")
+			add("%s is required", t.name)
 			continue
 		}
 
 		if prev, dup := seen[t.value]; dup {
-			add(t.name + " must differ from "+prev)
+			add("%s must differ from %s",t.name,prev)
 		}
 		seen[t.value] = t.name
 	}

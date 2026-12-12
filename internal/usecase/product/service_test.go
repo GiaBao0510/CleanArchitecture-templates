@@ -66,7 +66,7 @@ func TestProductServiceLifecycle(t *testing.T) {
 	log := slog.Logger{}
 	service := NewService(repo, publisher, &log)
 
-	created, err := service.Create(ctx, &domain.Product{Name: "Widget", Price: 15})
+	created, err := service.Create(ctx,  CreateProductRequest{ "Widget", 15})
 	if err != nil {
 		t.Fatalf("Create() error = %v", err)
 	}
@@ -108,7 +108,7 @@ func TestProductServiceRejectsInvalidCreate(t *testing.T) {
 	log := slog.Logger{}
 	service := NewService(repo, publisher, &log)
 
-	_, err := service.Create(context.Background(), &domain.Product{Price: 1})
+	_, err := service.Create(context.Background(), CreateProductRequest{Price: 1,Name: "test"})
 	if !errors.Is(err, domainErr.ErrNameIsRequired) {
 		t.Fatalf("Create() error = %v, want %v", err, domainErr.ErrNameIsRequired)
 	}

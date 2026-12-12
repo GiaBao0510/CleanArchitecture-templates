@@ -30,7 +30,7 @@ import (
 // InitializeAPI là injector dành cho tiến trình API.
 // hàm này sẽ sinh ra code cho file  wire_gen
 func InitializeAPI(ctx context.Context, cfg *config.Config, logger *zap.Logger) (*bootstrap.API, func(), error) {
-	repositoryBundle, cleanup, err := bootstrap.NewRepositoryBundle(cfg, logger)
+	repositoryBundle, cleanup, err := bootstrap.NewRepositoryBundle(ctx, cfg, logger)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -40,7 +40,8 @@ func InitializeAPI(ctx context.Context, cfg *config.Config, logger *zap.Logger) 
 		return nil, nil, err
 	}
 	redisConfig := bootstrap.ProvideRedisConfig(cfg)
-	repository := bootstrap.ProvideUserRepository(repositoryBundle, client, redisConfig)
+	slogLogger := bootstrap.ProvideSlog(cfg)
+	repository := bootstrap.ProvideUserRepository(repositoryBundle, client, redisConfig, slogLogger)
 	writer, cleanup3, err := bootstrap.ProvideKafkaWriter(cfg, logger)
 	if err != nil {
 		cleanup2()
@@ -48,14 +49,13 @@ func InitializeAPI(ctx context.Context, cfg *config.Config, logger *zap.Logger) 
 		return nil, nil, err
 	}
 	eventPublisher := bootstrap.ProvideUserEventPublisher(writer, cfg)
-	slogLogger := bootstrap.ProvideSlog(cfg)
 	service := user.NewService(repository, eventPublisher, slogLogger)
 	handler := user2.NewHandler(service)
-	orderRepository := bootstrap.ProvideOrderRepository(repositoryBundle, client, redisConfig)
+	orderRepository := bootstrap.ProvideOrderRepository(repositoryBundle, client, redisConfig, slogLogger)
 	orderEventPublisher := bootstrap.ProvideOrderEventPublisher(writer, cfg)
 	orderService := order.NewService(orderRepository, orderEventPublisher, slogLogger)
 	orderHandler := order2.NewHandler(orderService)
-	productRepository := bootstrap.ProvideProductRepository(repositoryBundle, client, redisConfig)
+	productRepository := bootstrap.ProvideProductRepository(repositoryBundle, client, redisConfig, slogLogger)
 	productEventPublisher := bootstrap.ProvideProductEventPublisher(writer, cfg)
 	productService := product.NewService(productRepository, productEventPublisher, slogLogger)
 	productHandler := product2.NewHandler(productService)

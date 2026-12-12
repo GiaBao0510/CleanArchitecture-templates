@@ -18,7 +18,7 @@ func (s *Service) Update(ctx context.Context, req UpdateProductRequest) (Product
 		return ProductResponse{}, apperror.From(domainErr.ErrNotFound)
 	}
 
-	updated, err := domain.NewProduct(domain.Product{Name: req.Name, Price: req.Price})
+	updated, err := domain.NewProduct( req.Name, req.Price)
 	if err != nil {
 		return ProductResponse{}, apperror.From(err)
 	}

@@ -13,7 +13,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/app ./c
 FROM alpine:3.21
 
 RUN apk add --no-cache ca-certificates \
-    && addgroup -S app && adduser -S -6 app
+    && addgroup -S app && adduser -S -6 app app, AS build
 
 WORKDIR /app
 COPY --from=build /out/app /app/app

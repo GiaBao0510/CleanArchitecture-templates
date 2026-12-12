@@ -2,12 +2,11 @@ package user
 
 import (
 	"context"
+
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/apperror"
 )
 
-func(s *Service) List(
-	ctx context.Context, 
-	res ListUserRequest,
-) (ListUserResponse, error) {
+func(s *Service) List(ctx context.Context, res ListUserRequest) (ListUserResponse, error) {
 
 	// Check limit and offset
 	if res.Limit <= 0 {
@@ -22,7 +21,7 @@ func(s *Service) List(
 
 	result, err := s.repo.List(ctx, res.Limit, res.Offset)
 	if err != nil {
-		return ListUserResponse{}, err
+		return ListUserResponse{}, apperror.From(err)
 	}
 
 	var list = ListUserResponse{}
@@ -30,13 +29,7 @@ func(s *Service) List(
 	list.Offset = res.Offset
 
 	for _, v := range result{
-		list.Items = append(list.Items, UserResponse{
-			ID: v.ID,
-			Name: v.Name,
-			Email: v.Email,
-			CreatedAt: v.CreatedAt,
-			UpdatedAt: v.UpdatedAt,
-		})
+		list.Items = append(list.Items, toOutput(v))
 	}
 
 	return list, nil

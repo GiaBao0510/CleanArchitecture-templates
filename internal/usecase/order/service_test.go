@@ -66,7 +66,7 @@ func TestOrderServiceLifecycle(t *testing.T) {
 	log := slog.Logger{}
 	service := NewService(repo, publisher, &log)
 
-	created, err := service.Create(ctx, &domain.Order{Quantity: 2, Total: 15})
+	created, err := service.Create(ctx, CreateOrderRequest{Quantity: 2, Total: 15})
 	if err != nil {
 		t.Fatalf("Create() error = %v", err)
 	}
@@ -108,7 +108,7 @@ func TestOrderServiceRejectsInvalidCreate(t *testing.T) {
 	log := slog.Logger{}
 	service := NewService(repo, publisher, &log)
 
-	_, err := service.Create(context.Background(), &domain.Order{Quantity: -1})
+	_, err := service.Create(context.Background(), CreateOrderRequest{ Quantity: -1, Total: 100})
 	if !errors.Is(err, domainErr.ErrNotNegative) {
 		t.Fatalf("Create() error = %v, want %v", err, domainErr.ErrNotNegative)
 	}

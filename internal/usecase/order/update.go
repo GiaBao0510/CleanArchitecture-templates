@@ -18,7 +18,7 @@ func (s *Service) Update(ctx context.Context, req UpdateOrderRequest) (OrderResp
 		return OrderResponse{}, apperror.From(domainErr.ErrNotFound)
 	}
 
-	updated, err := domain.NewOrder(domain.Order{Quantity: req.Quantity, Total: req.Total})
+	updated, err := domain.NewOrder( req.Quantity,  req.Total)
 	if err != nil {
 		return OrderResponse{}, apperror.From(err)
 	}

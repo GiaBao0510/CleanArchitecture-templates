@@ -2,9 +2,8 @@ package redis
 
 import (
 	"context"
-	"errors"
+	"log/slog"
 
-	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/product"
 	usecase "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/product"
 	"github.com/google/uuid"
@@ -13,10 +12,11 @@ import (
 type CachedProductRepository struct {
 	next  usecase.Repository
 	cache *ProductCache
+	log   *slog.Logger
 }
 
-func NewCachedProductRepository(next usecase.Repository, cache *ProductCache) *CachedProductRepository {
-	return &CachedProductRepository{next: next, cache: cache}
+func NewCachedProductRepository(next usecase.Repository, cache *ProductCache, log *slog.Logger) *CachedProductRepository {
+	return &CachedProductRepository{next: next, cache: cache, log: log}
 }
 
 func (r *CachedProductRepository) Create(ctx context.Context, product *domain.Product) error {
@@ -50,7 +50,8 @@ func (r *CachedProductRepository) Update(ctx context.Context, product *domain.Pr
 	if err := r.next.Update(ctx, product); err != nil {
 		return err
 	}
-	return r.cache.Delete(ctx, product.ID.String())
+	r.invalidate(ctx, product.ID)
+	return nil
 }
 
 func (r *CachedProductRepository) Delete(ctx context.Context, id uuid.UUID) error {
@@ -58,9 +59,13 @@ func (r *CachedProductRepository) Delete(ctx context.Context, id uuid.UUID) erro
 		return err
 	}
 
-	err := r.cache.Delete(ctx, id.String())
-	if errors.Is(err, domainErr.ErrNotFound) {
-		return nil
+	r.invalidate(ctx, id)
+	return nil
+}
+
+// Hàm này thực hiện xóa khỏi Cache và đồng thời báo lỗi nếu xóa thất bại
+func (r *CachedProductRepository) invalidate(ctx context.Context, id uuid.UUID) {
+	if err := r.cache.Delete(ctx, id.String()); err != nil {
+		r.log.WarnContext(ctx, "invalidate product cache failed", "id", id, "error", err)
 	}
-	return err
 }

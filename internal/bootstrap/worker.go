@@ -39,7 +39,7 @@ func (h *LoggingUserEventHandler[T]) Handle(ctx context.Context, event shared.Ev
 }
 
 // ProvideEventConsumer đăng ký handler cho từng topic.
-func ProvideEventConsumer(cfg *config.Config, reader *kafka.Reader, logger *zap.Logger) *consumer.Consumer {
+func ProvideEventConsumer(cfg *config.Config, reader *kafka.Reader, dlq *kafka.Writer, logger *zap.Logger) *consumer.Consumer {
 	t := cfg.Kafka.Topics
 	return consumer.New(reader, map[string]consumer.MessageHandler{
 		t.User: consumer.TypedHandler[userDomain.UserSnapshot](
@@ -57,7 +57,7 @@ func ProvideEventConsumer(cfg *config.Config, reader *kafka.Reader, logger *zap.
 			string(productDomain.EventTypeProductCreated),
 			string(productDomain.EventTypeProductUpdated),
 			string(productDomain.EventTypeProductDeleted)),
-	}, logger)
+	},dlq, logger)
 }
 
 func NewWorker( userConsumer *consumer.Consumer, logger *zap.Logger) *Worker {

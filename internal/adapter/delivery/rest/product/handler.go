@@ -7,7 +7,6 @@ import (
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/rest/dto/request"
 	resterror "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/rest/errors"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/rest/restutil"
-	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/product"
 	usecase "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/product"
 )
 
@@ -27,7 +26,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	input := req.Input()
-	out, err := h.service.Create(r.Context(), &domain.Product{
+	out, err := h.service.Create(r.Context(), usecase.CreateProductRequest{
 		Name:  input.Name,
 		Price: input.Price,
 	})

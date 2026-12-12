@@ -41,7 +41,7 @@ func NewRepositoryBundle(ctx context.Context,cfg *config.Config, logger *zap.Log
 
 	case "postgres":
 		// Khởi tạo postgresql & bao gồm ping bên trong
-		pool, err := database.NewPostgresDB(context.Background(), &cfg.Database)
+		pool, err := database.NewPostgresDB(ctx, &cfg.Database)
 		if err != nil {
 			return nil, nil, fmt.Errorf("create postgres pool: %w", err)
 		}
@@ -81,29 +81,32 @@ func ProvideUserRepository(
 	repositories *RepositoryBundle,
 	redisClient *redis.Client,
 	redisConfig *config.RedisConfig,
+	logger *slog.Logger,
 ) userUC.Repository {
 
 	userCache := redisRepo.NewUserCache(redisClient, redisConfig.CacheTTL)
 
-	return redisRepo.NewCachedUserRepository(repositories.User, userCache)
+	return redisRepo.NewCachedUserRepository(repositories.User, userCache, logger)
 }
 
 func ProvideOrderRepository(
 	repositories *RepositoryBundle,
 	redisClient *redis.Client,
 	redisConfig *config.RedisConfig,
+	logger *slog.Logger,
 ) orderUC.Repository {
 	orderCache := redisRepo.NewOrderCache(redisClient, redisConfig.CacheTTL)
-	return redisRepo.NewCachedOrderRepository(repositories.Order, orderCache)
+	return redisRepo.NewCachedOrderRepository(repositories.Order, orderCache, logger)
 }
 
 func ProvideProductRepository(
 	repositories *RepositoryBundle,
 	redisClient *redis.Client,
 	redisConfig *config.RedisConfig,
+	logger *slog.Logger,
 ) productUC.Repository {
 	productCache := redisRepo.NewProductCache(redisClient, redisConfig.CacheTTL)
-	return redisRepo.NewCachedProductRepository(repositories.Product, productCache)
+	return redisRepo.NewCachedProductRepository(repositories.Product, productCache, logger)
 }
 
 // Tạo cấu hình redis và redis client
@@ -174,4 +177,15 @@ func ProvideOrderEventPublisher(writer *kafka.Writer, cfg *config.Config) orderU
 
 func ProvideProductEventPublisher(writer *kafka.Writer, cfg *config.Config) productUC.EventPublisher {
 	return kafkaPublisher.NewDomainEventPublisher[productDomain.ProductSnapshot](writer, cfg.Kafka.Topics.Product)
+}
+
+// Định nghĩa Provider để cung cấp DLQ
+func ProviderDLQWriter(cfg *config.Config, logger *zap.Logger) (*kafka.Writer, func(), error) {
+	writer := messaging.NewDLQWriter(cfg.Kafka)
+	cleanup := func(){
+		if err := writer.Close(); err != nil {
+			logger.Error("close Kafka DLQ writer", zap.Error(err))
+		}
+	}
+	return writer, cleanup, nil
 }

@@ -17,6 +17,7 @@ func InitializeWorker(
 		// Provider này lấy KafkaConfig và group ID từ *config.Config.
 		bootstrap.ProvideKafkaReader,
 		bootstrap.ProvideEventConsumer,
+		bootstrap.ProviderDLQWriter,
 		bootstrap.NewWorker,
 	)
 	return nil, nil, nil

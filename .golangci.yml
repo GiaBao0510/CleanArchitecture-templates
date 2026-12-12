@@ -38,7 +38,7 @@ linters:              # công cụ phân tích source code nhằm phát hiện v
         # cốt lõi, không phụ thuộc vào công nghệ bên ngoài.
         # ----------------------------------------------------
         domain-is-pure:
-          file: ["**/internal/domain/**"]
+          files: ["**/internal/domain/**"]
           deny:
             - {pkg: github.com/jackc, desc: "domain không import driver DB"}
             - {pkg: github.com/redis, desc: "domain không import Redis"}
@@ -54,7 +54,7 @@ linters:              # công cụ phân tích source code nhằm phát hiện v
         # ----------------------------------------------------
         usecase-is-pure:
           # Áp dụng cho internal/usecase/, ngoại trừ file test.
-          files: ["**internal/usecase**","!**/*_test.go"]
+          files: ["**/internal/usecase/**", "!**/*_test.go"]
           deny:
             - {pkg: github.com/jackc, desc: "usecase chỉ dùng port"}
             - {pkg: github.com/redis, desc: "usecase chỉ dùng port"}

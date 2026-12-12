@@ -15,28 +15,28 @@ type Product struct {
 	UpdatedAt time.Time
 }
 
-func NewProduct(p Product) (*Product, error){
+func NewProduct(name string, price float64) (*Product, error){
 	
-	if err := validation(p); err != nil {
+	if err := validation(name, price); err != nil {
 		return nil, err
 	}
 
 	now := time.Now().UTC()
 	return &Product{
 		ID: uuid.New(),
-		Name: p.Name,
-		Price: p.Price,
+		Name:name,
+		Price: price,
 		CreatedAt: now,
 		UpdatedAt: now,
 	}, nil
 }
 
-func validation(p Product) error{
-	if p.Name == "" {
+func validation(name string, price float64) error{
+	if name == "" {
 		return domainErr.ErrNameIsRequired
 	}
 
-	if p.Price < 0 {
+	if price < 0 {
 		return domainErr.ErrNotNegative
 	}
 

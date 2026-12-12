@@ -12,11 +12,12 @@ import (
 func NewKafkaWriter(cfg config.KafkaConfig) *kafka.Writer {
 	return &kafka.Writer{
 		Addr:         kafka.TCP(cfg.Brokers...),
-		Balancer:     &kafka.Hash{},    // Hash{} sử dụng message key để lựa chọn partition.
-		RequiredAcks: kafka.RequireAll, // producer sẽ chờ tất cả các replica của partition ghi thành công.
+		Balancer:     &kafka.Hash{},                                 // Hash{} sử dụng message key để lựa chọn partition.
+		RequiredAcks: kafka.RequiredAcks(cfg.Producer.RequiredAcks), // producer sẽ chờ tất cả các replica của partition ghi thành công.
 		MaxAttempts:  cfg.Producer.MaxRetries,
 		BatchSize:    cfg.Producer.BatchSize,
 		BatchTimeout: 10 * time.Millisecond,
+		WriteTimeout: cfg.Producer.WriteTimeout,
 		Async:        false, // để producer chờ kết quả ghi.
 	}
 }

@@ -70,7 +70,6 @@ kafka:
     order: order.events
     product: product.events
     dlq: events.dlq
-  dlq_topic: topics.dlq
   worker_group_id: user-worker-group
   producer:
     required_acks: -1

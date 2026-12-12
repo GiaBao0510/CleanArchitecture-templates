@@ -2,6 +2,7 @@ package redis
 
 import (
 	"context"
+	"log/slog"
 
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
 	usecase "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/user"
@@ -11,13 +12,15 @@ import (
 type CachedUserRepository struct {
 	next usecase.Repository
 	cache *UserCache
+	log *slog.Logger
 }
 
 func NewCachedUserRepository(
 	next usecase.Repository,
 	cache *UserCache,
+	log *slog.Logger,
 ) *CachedUserRepository {
-	return &CachedUserRepository{next: next, cache: cache}
+	return &CachedUserRepository{next: next, cache: cache, log: log}
 }
 
 // Create creates a new user in the underlying repository and does not cache it. Caching is typically done on retrieval.

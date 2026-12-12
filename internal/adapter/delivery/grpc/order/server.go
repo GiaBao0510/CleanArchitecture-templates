@@ -44,7 +44,7 @@ func domainToProto_Order(u *domain.Order) *pb.OrderResponse{
 
 // create
 func (s *Server) CreateOrder(ctx context.Context, req *pb.CreateOrderRequest) (*pb.OrderResponse, error) {
-	out, err := s.service.Create(ctx, &domain.Order{
+	out, err := s.service.Create(ctx, uc.CreateOrderRequest {
 		Quantity: int(req.GetQuantity()),
 		Total: req.GetTotal(),
 	})

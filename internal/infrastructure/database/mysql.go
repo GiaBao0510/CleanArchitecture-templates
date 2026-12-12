@@ -11,7 +11,7 @@ import (
 
 func NewMySQLDB(
 	ctx context.Context,
-	cfg config.DatabaseConfig,
+	cfg *config.DatabaseConfig,
 ) (*sql.DB, error) {
 	db, err := sql.Open("mysql", cfg.DSN)
 	if err != nil {

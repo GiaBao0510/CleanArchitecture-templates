@@ -9,7 +9,7 @@ import (
 
 type CreateProductRequest struct {
 	Name  string
-	Price float64
+	Price float64 
 }
 
 type UpdateProductRequest struct {
