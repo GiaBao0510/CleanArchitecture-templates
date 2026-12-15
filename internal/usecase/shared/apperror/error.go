@@ -19,7 +19,7 @@ const (
 )
 
 // Lỗi ứng dụng được dùng chung cho các usecase, service, handler
-type AppError struct {
+type AppError struct { 
 	Kind    Kind
 	Message string
 	Cause   error

@@ -26,11 +26,7 @@ func NewError(kind error, msg string) error { return &kindError{msg: msg, kind: 
 
 // Lỗi do adapter DB trả về: MỌI lỗi đều phải gắn với một kind.
 var (
-	ErrInvalidReference   = NewError(ErrInvalid, "invalid reference")
-	ErrInvalidData        = NewError(ErrInvalid, "invalid data")
 	ErrEmailAlreadyExists = NewError(ErrAlreadyExists, "email already exists")
 	ErrInvalidID          = NewError(ErrInvalid, "Invalid ID error")
-	ErrResourceInUse      = NewError(ErrConflict, "resource is in use")
 	ErrDBConflict         = NewError(ErrConflict, "database conflict, please retry")
-	ErrDBUnavailable      = errors.New("database unavailable")
 )

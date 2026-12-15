@@ -2,10 +2,11 @@ package user
 
 import (
 	"context"
-	"errors"
+	"errors" 
 
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/shared"
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
+	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/error"
 	apperror "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/apperror"
 )
 
@@ -20,7 +21,7 @@ func (s *Service) Create(ctx context.Context, user CreateUserRequest) ( UserResp
 	// Thực hiện thêm
 	if err := s.repo.Create(ctx, u); err != nil {
 		if errors.Is(err, shared.ErrAlreadyExists) || errors.Is(err, shared.ErrEmailAlreadyExists) {
-			return UserResponse{}, apperror.New(apperror.Conflict, "Email đã tồn tại", err)
+			return UserResponse{}, apperror.New(apperror.Conflict, domainErr.ErrEmailIsAlreadyUsed.Error(), err)
 		}
 		return UserResponse{}, apperror.From(err)
 	}

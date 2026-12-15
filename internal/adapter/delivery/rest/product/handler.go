@@ -21,7 +21,7 @@ func NewHandler(service *usecase.Service) *Handler {
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	req, err := request.DecodeJSON[CreateRequest](w, r)
 	if err != nil {
-		writeBadRequest(w, err)
+		resterror.Write(w, err)
 		return
 	}
 
@@ -55,13 +55,13 @@ func (h *Handler) GetByID(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	limit, err := restutil.QueryInt(r, "limit", 20)
 	if err != nil || limit <= 0 || limit > 100 {
-		writeBadRequest(w, errors.New("invalid limit parameter"))
+		resterror.Write(w, errors.New("invalid limit parameter"))
 		return
 	}
 
 	offset, err := restutil.QueryInt(r, "offset", 0)
 	if err != nil {
-		writeBadRequest(w, errors.New("invalid offset parameter"))
+		resterror.Write(w, errors.New("invalid offset parameter"))
 		return
 	}
 
@@ -74,17 +74,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result := make([]ProductResponse, 0, len(products))
-	for _, p := range products {
-		result = append(result, ProductResponse{
-			ID:        p.ID,
-			Name:      p.Name,
-			Price:     p.Price,
-			CreatedAt: p.CreatedAt,
-			UpdatedAt: p.UpdatedAt,
-		})
-	}
-	restutil.Respond(w, http.StatusOK, result)
+	restutil.Respond(w, http.StatusOK, products)
 }
 
 func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
@@ -96,7 +86,7 @@ func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
 
 	req, err := request.DecodeJSON[UpdateRequest](w, r)
 	if err != nil {
-		writeBadRequest(w, err)
+		resterror.Write(w, err)
 		return
 	}
 

@@ -22,6 +22,11 @@ type ListOrderRequest struct {
 	Limit  int32
 	Offset int32
 }
+type ListOrderResponse struct {
+	Limit  int32
+	Offset int32
+	Items  []OrderResponse
+}
 
 type OrderResponse struct {
 	ID        uuid.UUID `json:"id"`

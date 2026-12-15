@@ -3,10 +3,10 @@ package product
 import (
 	"context"
 
-	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/product"
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/apperror"
 )
 
-func (s *Service) List(ctx context.Context, req ListProductRequest) ([]*domain.Product, error) {
+func (s *Service) List(ctx context.Context, req ListProductRequest) (ListProductResponse, error) {
 	if req.Limit <= 0 {
 		req.Limit = 10
 	}
@@ -17,5 +17,15 @@ func (s *Service) List(ctx context.Context, req ListProductRequest) ([]*domain.P
 		req.Offset = 0
 	}
 
-	return s.repo.List(ctx, req.Limit, req.Offset)
+	items, err := s.repo.List(ctx, req.Limit, req.Offset)
+	if err != nil {
+		return ListProductResponse{}, apperror.From(err) // lỗi được phân loại Kind
+	}
+
+	out := ListProductResponse{Limit: req.Limit, Offset: req.Offset, Items: make([]ProductResponse, 0, len(items))}
+	for _, it := range items {
+		out.Items = append(out.Items, toOutput(it))
+	}
+
+	return out, nil
 }

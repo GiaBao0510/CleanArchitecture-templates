@@ -9,13 +9,14 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/shared" // đổi thành import path thực tế của bạn
+	repoerr "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/repoerr" 
+	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/shared"
 )
 
 // mapError chuyển lỗi của PostgreSQL/pgx thành lỗi domain.
 //
 // Quy ước:
-//   - Lỗi domain được wrap bằng %w nên errors.Is(err, shared.ErrXxx) hoạt động.
+//   - Lỗi domain được wrap bằng %w nên errors.Is(err, repoerr.ErrXxx) hoạt động.
 //   - Lỗi gốc cũng được giữ lại (Go 1.20+ hỗ trợ nhiều %w) để phục vụ log/debug.
 //   - Lỗi không nhận diện được thì trả nguyên, không che giấu.
 func mapError(err error) error {
@@ -32,7 +33,7 @@ func mapError(err error) error {
 
 	// 3. Không tìm thấy bản ghi (QueryRow(...).Scan(...) không có dòng nào).
 	if errors.Is(err, pgx.ErrNoRows) {
-		return fmt.Errorf("%w: %w", shared.ErrNotFound, err)
+		return fmt.Errorf("%w: %w", domainErr.ErrNotFound, err)
 	}
 
 	// 4. Lỗi do PostgreSQL trả về (có mã SQLSTATE).
@@ -44,13 +45,13 @@ func mapError(err error) error {
 		// 23505: vi phạm unique (duplicate key), ví dụ email đã tồn tại.
 		case pgerrcode.UniqueViolation:
 			return fmt.Errorf("%w (constraint %q): %w",
-				shared.ErrAlreadyExists, pgErr.ConstraintName, err)
+				domainErr.ErrAlreadyExists, pgErr.ConstraintName, err)
 
 		// 23503: vi phạm khóa ngoại (tham chiếu tới bản ghi không tồn tại,
 		// hoặc xóa bản ghi đang được tham chiếu).
 		case pgerrcode.ForeignKeyViolation:
 			return fmt.Errorf("%w (constraint %q): %w",
-				shared.ErrInvalidReference, pgErr.ConstraintName, err)
+				repoerr.ErrInvalidReference, pgErr.ConstraintName, err)
 
 		// 23502: cột NOT NULL bị gán null.
 		// 23514: vi phạm CHECK constraint.
@@ -58,12 +59,12 @@ func mapError(err error) error {
 		case pgerrcode.NotNullViolation,
 			pgerrcode.CheckViolation,
 			pgerrcode.InvalidTextRepresentation:
-			return fmt.Errorf("%w: %w", shared.ErrInvalidData, err)
+			return fmt.Errorf("%w: %w", repoerr.ErrInvalidData, err)
 
 		// 40001: serialization failure, 40P01: deadlock.
 		// Giao dịch bị hủy, caller có thể thử lại.
 		case pgerrcode.SerializationFailure, pgerrcode.DeadlockDetected:
-			return fmt.Errorf("%w: %w", shared.ErrConflict, err)
+			return fmt.Errorf("%w: %w", domainErr.ErrConflict, err)
 		}
 	}
 

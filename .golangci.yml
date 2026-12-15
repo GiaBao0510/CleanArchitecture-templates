@@ -61,6 +61,14 @@ linters:              # công cụ phân tích source code nhằm phát hiện v
             - {pkg: github.com/segmentio, desc: "usecase chỉ dùng port"}
             - {pkg: github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter, desc: "usecase không phụ thuộc adapter"}
             - {pkg: github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure, desc: "usecase không phụ thuộc infrastructure"}
+        
+        # Rule 3
+        delivery-only-calls-usecase:
+          files: ["**/internal/adapter/delivery/**", "!**/*_test.go"]
+
+        # Rule 4
+        repository-no-delivery:
+          files: ["**/internal/adapter/repository/**", "!**/*_test.go"]
   
   # Loại trừ thư mục chứa code được tự động sinh (generated code)
   # khỏi quá trình kiểm tra của các linter.

@@ -4,7 +4,6 @@ import (
 	"context"
 
 	pb "github.com/GiaBao0510/CleanArchitecture-templates/gen/proto/product/v1"
-	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/product"
 	uc "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/product"
 	grpcerrors "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/grpc/errors"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -30,8 +29,8 @@ func toProto(u uc.ProductResponse) *pb.ProductResponse {
 		UpdatedAt: timestamppb.New(u.UpdatedAt),
 	}
 }
-
-func domainToProto_Product(u *domain.Product) *pb.ProductResponse{
+ 
+func productReponse_ToProtoProduct(u *uc.ProductResponse) *pb.ProductResponse{
 	return &pb.ProductResponse{
 		Id: u.ID.String(),
 		Name: u.Name,
@@ -77,14 +76,14 @@ func(s *Server) ListProduct(ctx context.Context, req *pb.ListProductsRequest) (*
 	})
 	if err != nil {
 		return nil, grpcerrors.Map(err)
-	}
+	} 
 
 	result := &pb.ListProductsResponse{
-		Products: make([]*pb.ProductResponse, 0, len(out)),
+		Products: make([]*pb.ProductResponse, 0, len(out.Items)),
 	}
 
-	for _, u := range out {
-		result.Products = append(result.Products, domainToProto_Product(u))
+	for _, u := range out.Items {
+		result.Products = append(result.Products, productReponse_ToProtoProduct(&u))
 	}
 	return result, nil
 }

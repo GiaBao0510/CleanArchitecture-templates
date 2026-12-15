@@ -8,7 +8,9 @@ import (
 	"fmt"
 	"strings"
 
-	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/shared"
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/repoerr"
+	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/shared"
+
 	mysqldriver "github.com/go-sql-driver/mysql"
 )
 
@@ -28,12 +30,12 @@ const (
 	mysqlErrServerLost        uint16 = 2013 // Lost connection during query
 )
 
-// mapError chuyển lỗi DB (MySQL) thành lỗi domain.
+// mapError chuyển lỗi DB (MySQL) thành lỗi repoerr.
 //
 // Quy tắc:
 //   - nil                      -> nil
 //   - lỗi KHÔNG liên quan DB   -> trả về nguyên bản (ví dụ context.Canceled, lỗi nghiệp vụ...)
-//   - lỗi liên quan DB         -> map sang lỗi domain, vẫn giữ lỗi gốc trong chuỗi wrap
+//   - lỗi liên quan DB         -> map sang lỗi repoerr, vẫn giữ lỗi gốc trong chuỗi wrap
 //     để log/debug được và vẫn dùng errors.Is / errors.As được.
 func mapError(err error) error {
 	if err == nil {
@@ -48,11 +50,11 @@ func mapError(err error) error {
 	// Lỗi từ package database/sql.
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
-		return domain.ErrNotFound
+		return domainErr.ErrNotFound
 	case errors.Is(err, sql.ErrConnDone),
 		errors.Is(err, sql.ErrTxDone),
 		errors.Is(err, driver.ErrBadConn):
-		return fmt.Errorf("%w: %w", domain.ErrDBUnavailable, err)
+		return fmt.Errorf("%w: %w", repoerr.ErrUnavailable, err)
 	}
 
 	// Lỗi do MySQL server trả về.
@@ -67,23 +69,23 @@ func mapError(err error) error {
 		return mapDuplicateEntry(mysqlErr, err)
 
 	case mysqlErrNoReferencedRow:
-		return fmt.Errorf("%w: %w", domain.ErrInvalidReference, err)
+		return fmt.Errorf("%w: %w", repoerr.ErrInvalidReference, err)
 
 	case mysqlErrRowIsReferenced:
-		return fmt.Errorf("%w: %w", domain.ErrResourceInUse, err)
+		return fmt.Errorf("%w: %w", repoerr.ErrInvalidReference, err)
 
 	case mysqlErrBadNull,
 		mysqlErrNoDefaultForField,
 		mysqlErrDataTooLong,
 		mysqlErrTruncatedWrongVal:
-		return fmt.Errorf("%w: %w", domain.ErrInvalidData, err)
+		return fmt.Errorf("%w: %w", repoerr.ErrInvalidData, err)
 
 	case mysqlErrLockWaitTimeout, mysqlErrLockDeadlock:
 		// Có thể retry ở tầng trên.
-		return fmt.Errorf("%w: %w", domain.ErrDBConflict, err)
+		return fmt.Errorf("%w: %w", domainErr.ErrDBConflict, err)
 
 	case mysqlErrTooManyConns, mysqlErrServerGone, mysqlErrServerLost:
-		return fmt.Errorf("%w: %w", domain.ErrDBUnavailable, err)
+		return fmt.Errorf("%w: %w", repoerr.ErrUnavailable, err)
 
 	default:
 		// Lỗi MySQL chưa được map: bọc thêm ngữ cảnh, giữ nguyên lỗi gốc.
@@ -97,8 +99,8 @@ func mapDuplicateEntry(mysqlErr *mysqldriver.MySQLError, original error) error {
 
 	switch {
 	case strings.Contains(msg, "email"):
-		return fmt.Errorf("%w: %w", domain.ErrEmailAlreadyExists, original)
+		return fmt.Errorf("%w: %w", domainErr.ErrEmailAlreadyExists, original)
 	default:
-		return fmt.Errorf("%w: %w", domain.ErrAlreadyExists, original)
+		return fmt.Errorf("%w: %w", domainErr.ErrAlreadyExists, original)
 	}
 }

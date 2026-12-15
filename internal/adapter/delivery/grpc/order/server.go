@@ -5,7 +5,6 @@ import (
 	"context"
 
 	pb "github.com/GiaBao0510/CleanArchitecture-templates/gen/proto/order/v1"
-	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/order"
 	uc "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/order"
 	grpcerrors "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/grpc/errors"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -32,7 +31,7 @@ func toProto(u uc.OrderResponse) *pb.OrderResponse {
 	}
 }
 
-func domainToProto_Order(u *domain.Order) *pb.OrderResponse{
+func orderResponseToProtoOrder(u *uc.OrderResponse) *pb.OrderResponse{
 	return &pb.OrderResponse{
 		Id: u.ID.String(),
 		Quantity: int64(u.Quantity),
@@ -81,11 +80,11 @@ func(s *Server) ListOrder(ctx context.Context, req *pb.ListOrdersRequest) (*pb.L
 	}
 
 	result := &pb.ListOrdersResponse{
-		Orders: make([]*pb.OrderResponse, 0, len(out)),
+		Orders: make([]*pb.OrderResponse, 0, len(out.Items)),
 	}
 
-	for _, u := range out {
-		result.Orders = append(result.Orders, domainToProto_Order(u))
+	for _, u := range out.Items {
+		result.Orders = append(result.Orders, orderResponseToProtoOrder(&u))
 	}
 	return result, nil
 }

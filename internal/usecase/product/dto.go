@@ -9,7 +9,7 @@ import (
 
 type CreateProductRequest struct {
 	Name  string
-	Price float64 
+	Price float64
 }
 
 type UpdateProductRequest struct {
@@ -21,6 +21,12 @@ type UpdateProductRequest struct {
 type ListProductRequest struct {
 	Limit  int32
 	Offset int32
+}
+
+type ListProductResponse struct {
+	Limit  int32
+	Offset int32
+	Items  []ProductResponse
 }
 
 type ProductResponse struct {
