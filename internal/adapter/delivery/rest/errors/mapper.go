@@ -11,7 +11,7 @@ import (
 
 // Chuyển lỗi ứng dung sang mã trạng thái HTTP và thông điệp lỗi tương ứng
 func Status(err error) int {
-	
+
 	// Xử lý các lỗi ngữ cảnh trước tiên
 	switch {
 	case errors.Is(err, context.Canceled):
@@ -31,6 +31,12 @@ func Status(err error) int {
 		return http.StatusConflict
 	case appError.BadRequest:
 		return http.StatusBadRequest
+	case appError.Unauthorized:
+		return http.StatusUnauthorized
+	case appError.Forbidden:
+		return http.StatusForbidden
+	case appError.TooManyRequest:
+		return http.StatusTooManyRequests
 	default:
 		return http.StatusInternalServerError
 	}

@@ -11,15 +11,22 @@ import (
 type Kind string
 
 const (
-	Invalid    Kind = "INVALID"
-	NotFound   Kind = "NOT_FOUND"
-	Conflict   Kind = "CONFLICT"
-	Internal   Kind = "INTERNAL"
-	BadRequest Kind = "BAD_REQUEST"
+	Invalid           Kind = "INVALID"
+	NotFound          Kind = "NOT_FOUND"
+	Conflict          Kind = "CONFLICT"
+	Internal          Kind = "INTERNAL"
+	BadRequest        Kind = "BAD_REQUEST"
+	Unauthorized      Kind = "UNAUTHORIZED" // 401
+	Forbidden         Kind = "FORBIDDEN"    // 403
+	RateLimited       Kind = "RATE_LIMITED" // 429
+	TooManyRequest    Kind = "TOO_MANY_REQUEST"
+	Unauthenticated   Kind = "UNAUTHENTICATED"
+	PermissionDenied  Kind = "PERMISSION_DENIED"
+	ResourceExhausted Kind = "RESOURCE_EXHAUSTED"
 )
 
 // Lỗi ứng dụng được dùng chung cho các usecase, service, handler
-type AppError struct { 
+type AppError struct {
 	Kind    Kind
 	Message string
 	Cause   error

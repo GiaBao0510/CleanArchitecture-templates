@@ -4,31 +4,23 @@ import (
 	"context"
 
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/apperror"
+	"github.com/GiaBao0510/CleanArchitecture-templates/pkg/utils"
 )
 
-func(s *Service) List(ctx context.Context, res ListUserRequest) (ListUserResponse, error) {
+func(s *Service) List(ctx context.Context, req ListUserRequest) (ListUserResponse, error) {
 
-	// Check limit and offset
-	if res.Limit <= 0 {
-		res.Limit = 10
-	}
-	if res.Limit > 100 {
-		res.Limit = 100
-	}
-	if res.Offset < 0 {
-		res.Offset = 0
-	}
+	req.Limit, req.Offset = utils.NormalizePage(req.Limit, req.Offset, 10, 100)
 
-	result, err := s.repo.List(ctx, res.Limit, res.Offset)
+	reqult, err := s.repo.List(ctx, req.Limit, req.Offset)
 	if err != nil {
 		return ListUserResponse{}, apperror.From(err)
 	}
 
 	var list = ListUserResponse{}
-	list.Limit = res.Limit
-	list.Offset = res.Offset
+	list.Limit = req.Limit
+	list.Offset = req.Offset
 
-	for _, v := range result{
+	for _, v := range reqult{
 		list.Items = append(list.Items, toOutput(v))
 	}
 

@@ -11,11 +11,11 @@ import (
 
 // Struct này đại diện cho một handler trong REST API để xử lý các yêu cầu liên quan đến người dùng. Nó chứa một trường `service` là một con trỏ đến `usecase.Service`, cho phép handler này gọi các phương thức của service để thực hiện các thao tác liên quan đến người dùng, chẳng hạn như tạo, cập nhật hoặc xóa người dùng.
 type Handler struct {
-	service *usecase.Service
+	service usecase.IUserService
 }
 
 // Khởi tạo
-func NewHandler(service *usecase.Service) *Handler {
+func NewHandler(service usecase.IUserService) *Handler {
 	return &Handler{
 		service: service,
 	}

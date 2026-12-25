@@ -1,5 +1,4 @@
 //go:build wireinject
-
 package wire
 
 import (
@@ -35,6 +34,11 @@ func InitializeAPI(
 	cfg *config.Config,
 	logger *zap.Logger,
 ) (*bootstrap.API, func(), error) {
+
+	wire.Bind(new(orderUC.IOrderService), new(orderUC.Service))
+	wire.Bind(new(productUC.IProductService), new(orderUC.Service))
+	wire.Bind(new(userUC.IUserService), new(orderUC.Service))
+
 	wire.Build(
 
 		// Tài nguyên dùng chung và cấu hình

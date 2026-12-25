@@ -6,8 +6,19 @@ import (
 	"fmt"
 
 	domain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
+	userDomain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
+	userUC "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/user"
 	"github.com/segmentio/kafka-go"
 )
+
+type UserEventPublisher = DomainEventPublisher[userDomain.UserSnapshot]
+
+func NewUserEventPublisher(w *kafka.Writer, topic string) *UserEventPublisher{
+	return NewDomainEventPublisher[userDomain.UserSnapshot](w, topic)
+}
+
+// Kiểm tra lúc biên dịch: adapter phải thỏa port của usecase
+var _ userUC.EventPublisher = (*UserEventPublisher)(nil)
 
 type Publisher struct{
 	writer *kafka.Writer

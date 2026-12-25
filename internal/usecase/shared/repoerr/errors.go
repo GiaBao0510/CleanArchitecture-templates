@@ -1,7 +1,9 @@
 package repoerr
 
 import (
+	"context"
 	"errors"
+	"fmt"
 
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/shared"
 )
@@ -12,4 +14,5 @@ var (
 	ErrInUse            = shared.NewError(shared.ErrConflict, "resource is in use")
 	// Cố ý KHÔNG gắn kind để rơi vào Internal (HTTP 500).
 	ErrUnavailable = errors.New("storage unavailable")
+	ErrTimeout     = fmt.Errorf("query timeout: %w", context.DeadlineExceeded)
 )

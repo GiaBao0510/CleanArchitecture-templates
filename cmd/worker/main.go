@@ -31,7 +31,7 @@ func run() error {
 		return err
 	}
 
-	logger, err := logger.New(cfg.App.Environment)
+	logger, err := logger.New(cfg.Log, cfg.App.Environment)
 	if err != nil {
 		return err
 	}

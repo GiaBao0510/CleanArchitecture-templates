@@ -39,12 +39,18 @@ func NewRouter(deps Dependencies, logger *mdw.LoggingMiddleware) http.Handler {
 	r := chi.NewRouter()
 
 	// Middleware
-	r.Use(middleware.RealIP)
-	r.Use(middleware.RequestID)
-	r.Use(middleware.Recoverer)
-	r.Use(logger.Handler)
+	r.Use(middleware.RealIP) // chỉ an toàn sau reverse proxy đáng tin
+	r.Use(mdw.RequestID)     // sớm nhất để mọi log phía sau có request_id
+	r.Use(opts.Recover)      // ngay sau RequestID để log panic có request_id
+	use(r, opts.Tracing)
+	use(r, opts.CORS) // trước RateLimit để preflight OPTIONS không tính hạn mức
+	use(r, opts.RateLimit)
+	if opts.Metrics != nil {
+		r.Use(opts.Metrics.Handler)
+	}
 
 	r.Route("/api/v1", func(r chi.Router) {
+		ApplyAccessPolicy(r, opts.Guard) // chi bảo vệ /api/v1
 		// Đăng ký REST API của từng domain
 		userREST.RegisterRoutes(r, deps.User)
 		orderREST.RegisterRoutes(r, deps.Order)

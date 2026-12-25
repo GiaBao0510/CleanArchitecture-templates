@@ -4,18 +4,11 @@ import (
 	"context"
 
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/apperror"
+	"github.com/GiaBao0510/CleanArchitecture-templates/pkg/utils"
 )
 
 func (s *Service) List(ctx context.Context, req ListProductRequest) (ListProductResponse, error) {
-	if req.Limit <= 0 {
-		req.Limit = 10
-	}
-	if req.Limit > 100 {
-		req.Limit = 100
-	}
-	if req.Offset < 0 {
-		req.Offset = 0
-	}
+	req.Limit, req.Offset = utils.NormalizePage(req.Limit, req.Offset, 10, 100)
 
 	items, err := s.repo.List(ctx, req.Limit, req.Offset)
 	if err != nil {

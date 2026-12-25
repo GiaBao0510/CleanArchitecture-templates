@@ -18,27 +18,27 @@ type UserRepository struct {
 }
 
 func NewUserRepository(pool *pgxpool.Pool) *UserRepository {
-	return &UserRepository{q:queries.New(pool)}
+	return &UserRepository{q: queries.New(pool)}
 }
 
 func (r *UserRepository) Create(ctx context.Context, u *domain.User) error {
-	
+
 	return mapError(r.q.CreateUser(ctx, queries.CreateUserParams{
-		ID: toPostgresUUID(u.ID), 
-		Name: u.Name, 
-		Email: u.Email,
-		CreatedAt: toPgtypTimestamptz(u.CreatedAt), 
+		ID:        toPostgresUUID(u.ID),
+		Name:      u.Name,
+		Email:     u.Email,
+		CreatedAt: toPgtypTimestamptz(u.CreatedAt),
 		UpdatedAt: toPgtypTimestamptz(u.UpdatedAt),
 	}))
 
 }
 func (r *UserRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.User, error) {
-	
+
 	// Convert the UUID to a PostgreSQL-compatible format
 	pgID := toPostgresUUID(id)
 
 	// Fetch the user from the database using the generated SQL query
-	row, err := r.q.GetUserByID(ctx, pgID)
+	row, err := queriesFor(ctx, r.q).GetUserByID(ctx, pgID)
 	if err != nil {
 		return nil, mapError(err)
 	}
@@ -50,16 +50,16 @@ func (r *UserRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.Use
 	}
 
 	return &domain.User{
-		ID: userID,
-		Name: row.Name,
-		Email: row.Email,
+		ID:        userID,
+		Name:      row.Name,
+		Email:     row.Email,
 		CreatedAt: row.CreatedAt.Time,
 		UpdatedAt: row.UpdatedAt.Time,
 	}, nil
 }
 
-func (r *UserRepository) GetByEmail(ctx context.Context, email string) (*domain.User, error){
-	row, err := r.q.GetUserByEmail(ctx, email)
+func (r *UserRepository) GetByEmail(ctx context.Context, email string) (*domain.User, error) {
+	row, err := queriesFor(ctx, r.q).GetUserByEmail(ctx, email)
 	if err != nil {
 		return nil, mapError(err)
 	}
@@ -70,17 +70,17 @@ func (r *UserRepository) GetByEmail(ctx context.Context, email string) (*domain.
 	}
 
 	return &domain.User{
-		ID: userID,
-		Name: row.Name,
-		Email: row.Email,
+		ID:        userID,
+		Name:      row.Name,
+		Email:     row.Email,
 		CreatedAt: row.CreatedAt.Time,
 		UpdatedAt: row.UpdatedAt.Time,
 	}, nil
 }
 
-func (r *UserRepository) List(ctx context.Context, limit, offset int32) ([]*domain.User, error){
-	rows, err := r.q.ListUsers(ctx, queries.ListUsersParams{
-		Limit: limit,
+func (r *UserRepository) List(ctx context.Context, limit, offset int32) ([]*domain.User, error) {
+	rows, err := queriesFor(ctx, r.q).ListUsers(ctx, queries.ListUsersParams{
+		Limit:  limit,
 		Offset: offset,
 	})
 	if err != nil {
@@ -90,14 +90,14 @@ func (r *UserRepository) List(ctx context.Context, limit, offset int32) ([]*doma
 	users := make([]*domain.User, 0, len(rows))
 	for _, row := range rows {
 		userID, err := utils.StringToUUID(row.ID)
-		 if err != nil {
+		if err != nil {
 			return nil, fmt.Errorf("parse user id %q: %w", row.ID, err)
 		}
 
 		users = append(users, &domain.User{
-			ID: userID,
-			Name: row.Name,
-			Email: row.Email,
+			ID:        userID,
+			Name:      row.Name,
+			Email:     row.Email,
 			CreatedAt: row.CreatedAt.Time,
 			UpdatedAt: row.UpdatedAt.Time,
 		})
@@ -105,16 +105,16 @@ func (r *UserRepository) List(ctx context.Context, limit, offset int32) ([]*doma
 	return users, nil
 }
 
-func (r *UserRepository) Update(ctx context.Context, u *domain.User) error{ 
+func (r *UserRepository) Update(ctx context.Context, u *domain.User) error {
 	id := toPostgresUUID(u.ID)
-	
-	n, err := r.q.UpdateUser(ctx, queries.UpdateUserParams{
-		ID: id,
-		Name: u.Name,
-		Email: u.Email,
+
+	n, err := queriesFor(ctx, r.q).UpdateUser(ctx, queries.UpdateUserParams{
+		ID:        id,
+		Name:      u.Name,
+		Email:     u.Email,
 		UpdatedAt: toPgtypTimestamptz(u.UpdatedAt),
 	})
-	if	 err != nil {
+	if err != nil {
 		return mapError(err)
 	}
 
@@ -126,10 +126,10 @@ func (r *UserRepository) Update(ctx context.Context, u *domain.User) error{
 	return nil
 }
 
-func (r *UserRepository) Delete(ctx context.Context, id uuid.UUID) error{
+func (r *UserRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	pgID := toPostgresUUID(id)
-	
-	n, err := r.q.DeleteUser(ctx, pgID)
+
+	n, err := queriesFor(ctx, r.q).DeleteUser(ctx, pgID)
 	if err != nil {
 		return mapError(err)
 	}

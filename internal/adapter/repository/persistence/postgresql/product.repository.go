@@ -36,7 +36,7 @@ func (r *ProductRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.
 	pgID := toPostgresUUID(id)
 
 	// Fetch the Product from the database using the generated SQL query
-	row, err := r.q.GetProductByID(ctx, pgID)
+	row, err := queriesFor(ctx, r.q).GetProductByID(ctx, pgID)
 	if err != nil {
 		return nil, mapError(err)
 	}
@@ -57,7 +57,7 @@ func (r *ProductRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.
 }
 
 func (r *ProductRepository) List(ctx context.Context, limit, offset int32) ([]*domain.Product, error){
-	rows, err := r.q.ListProducts(ctx, queries.ListProductsParams{
+	rows, err := queriesFor(ctx, r.q).ListProducts(ctx, queries.ListProductsParams{
 		Limit: limit,
 		Offset: offset,
 	})
@@ -82,7 +82,7 @@ func (r *ProductRepository) List(ctx context.Context, limit, offset int32) ([]*d
 func (r *ProductRepository) Update(ctx context.Context, u *domain.Product) error{ 
 	id := toPostgresUUID(u.ID)
 	
-	n, err := r.q.UpdateProduct(ctx, queries.UpdateProductParams{
+	n, err := queriesFor(ctx, r.q).UpdateProduct(ctx, queries.UpdateProductParams{
 		ID: id,
 		Name: u.Name,
 		Price: u.Price,
@@ -103,7 +103,7 @@ func (r *ProductRepository) Update(ctx context.Context, u *domain.Product) error
 func (r *ProductRepository) Delete(ctx context.Context, id uuid.UUID) error{
 	pgID := toPostgresUUID(id)
 	
-	n, err := r.q.DeleteProduct(ctx, pgID)
+	n, err := queriesFor(ctx, r.q).DeleteProduct(ctx, pgID)
 	if err != nil {
 		return mapError(err)
 	}

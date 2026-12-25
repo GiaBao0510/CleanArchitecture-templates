@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
-	"os"
 
 	"github.com/redis/go-redis/v9"
 	"github.com/segmentio/kafka-go"
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
 
@@ -17,24 +17,22 @@ import (
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/cache"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/config"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/database"
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/logger"
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/messaging"
+	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/telemetry"
 
 	orderUC "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/order"
 	productUC "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/product"
 	userUC "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/user"
 
 	kafkaPublisher "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/repository/publisher/kafka"
-
-	orderDomain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/order"
-	productDomain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/product"
-	userDomain "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/user"
 )
 
 // NewRepositoryBundle tạo các Repository dựa trên Database driver.
 //
 // Hàm này là nơi lựa chọn PostgreSQL hoặc MySQL.
 // Database connection chỉ được khởi tạo một lần.
-func NewRepositoryBundle(ctx context.Context,cfg *config.Config, logger *zap.Logger) (*RepositoryBundle, func(), error) {
+func NewRepositoryBundle(ctx context.Context, cfg *config.Config, logger *zap.Logger) (*RepositoryBundle, func(), error) {
 
 	// Dựa vào driver được cấu hình trong cfg.Database.Driver để chọn implementation phù hợp
 	switch cfg.Database.Driver {
@@ -50,9 +48,7 @@ func NewRepositoryBundle(ctx context.Context,cfg *config.Config, logger *zap.Log
 			User:    postgresql.NewUserRepository(pool),
 			Order:   postgresql.NewOrderRepository(pool),
 			Product: postgresql.NewProductRepository(pool),
-		}, func() {logger.Info("Closing PostgreSQL connection"); pool.Close()}, nil
-
-
+		}, func() { logger.Info("Closing PostgreSQL connection"); pool.Close() }, nil
 
 	case "mysql":
 		db, err := database.NewMySQLDB(ctx, &cfg.Database)
@@ -114,15 +110,15 @@ func ProvideRedisConfig(cfg *config.Config) *config.RedisConfig {
 	return &cfg.Redis
 }
 
-func ProvideRedisClient(ctx context.Context, cfg *config.Config, logger *zap.Logger) (*redis.Client, func(), error){
+func ProvideRedisClient(ctx context.Context, cfg *config.Config, logger *zap.Logger) (*redis.Client, func(), error) {
 	client, err := cache.NewRedis(ctx, cfg.Redis)
 	if err != nil {
 		return nil, nil, err
 	}
 
-	cleanup := func(){
+	cleanup := func() {
 		if err := client.Close(); err != nil {
-			 logger.Error("close Redis client", zap.Error(err))
+			logger.Error("close Redis client", zap.Error(err))
 		}
 	}
 	return client, cleanup, nil
@@ -132,7 +128,7 @@ func ProvideRedisClient(ctx context.Context, cfg *config.Config, logger *zap.Log
 func ProvideKafkaWriter(cfg *config.Config, logger *zap.Logger) (*kafka.Writer, func(), error) {
 	writer := messaging.NewKafkaWriter(cfg.Kafka)
 
-	cleanup := func(){
+	cleanup := func() {
 		if err := writer.Close(); err != nil {
 			logger.Error("close Kafka writer", zap.Error(err))
 		}
@@ -142,9 +138,16 @@ func ProvideKafkaWriter(cfg *config.Config, logger *zap.Logger) (*kafka.Writer, 
 }
 
 // ProvideGRPCServerOptions cung cấp list liên quan đến thông tin cấu hình option cho gRPC
-func ProvideGRPCServerOptions(cfg *config.Config) []grpc.ServerOption {
+func ProvideGRPCServerOptions(cfg *config.Config, logger *zap.Logger, tracing *telemetry.Tracing) []grpc.ServerOption {
 	var options []grpc.ServerOption
 
+	// Thứ tự = thứ tự chạy: Recovery ngoài cùng để bắt cả panic của interceptor phía sau.
+	options = append(options, grpc.ChainStreamInterceptor(
+		interceptor.Recovery(logger), interceptor.Logging(logger), interceptor.DefaultDeadline(cfg.GRPC.Timeout)))
+
+	if tracing.Enabled {
+		options = append(options, grpc.StatsHandler(otelgrpc.NewServerHandler()))
+	}
 	if cfg.GRPC.MaxRecvMsgSize > 0 {
 		options = append(options, grpc.MaxRecvMsgSize(cfg.GRPC.MaxRecvMsgSize))
 	}
@@ -155,34 +158,27 @@ func ProvideGRPCServerOptions(cfg *config.Config) []grpc.ServerOption {
 	return options
 }
 
-func ProvideSlog(cfg *config.Config) *slog.Logger{
-	level := slog.LevelInfo
-	_ = level.UnmarshalText([]byte(cfg.Log.Level)) // "debug" | "info" | "warn" | "error"
-	opts := &slog.HandlerOptions{Level: level}
-	if cfg.Log.Format == "json" {
-		return slog.New(slog.NewJSONHandler(os.Stdout, opts))
-	}
-
-	return slog.New(slog.NewTextHandler(os.Stdout, opts))
+func ProvideSlog(cfg *config.Config) *slog.Logger {
+	return logger.NewSlog(cfg.Log)
 }
 
 // Định nghĩa các Provider Event cho từng Domain
 func ProvideUserEventPublisher(writer *kafka.Writer, cfg *config.Config) userUC.EventPublisher {
-	return kafkaPublisher.NewDomainEventPublisher[userDomain.UserSnapshot](writer, cfg.Kafka.Topics.User)
+	return kafkaPublisher.NewUserEventPublisher(writer, cfg.Kafka.Topics.User)
 }
 
 func ProvideOrderEventPublisher(writer *kafka.Writer, cfg *config.Config) orderUC.EventPublisher {
-	return kafkaPublisher.NewDomainEventPublisher[orderDomain.OrderSnapshot](writer, cfg.Kafka.Topics.Order)
+	return kafkaPublisher.NewOrderEventPublisher(writer, cfg.Kafka.Topics.Order)
 }
 
 func ProvideProductEventPublisher(writer *kafka.Writer, cfg *config.Config) productUC.EventPublisher {
-	return kafkaPublisher.NewDomainEventPublisher[productDomain.ProductSnapshot](writer, cfg.Kafka.Topics.Product)
+	return kafkaPublisher.NewProductEventPublisher(writer, cfg.Kafka.Topics.Product)
 }
 
 // Định nghĩa Provider để cung cấp DLQ
 func ProviderDLQWriter(cfg *config.Config, logger *zap.Logger) (*kafka.Writer, func(), error) {
 	writer := messaging.NewDLQWriter(cfg.Kafka)
-	cleanup := func(){
+	cleanup := func() {
 		if err := writer.Close(); err != nil {
 			logger.Error("close Kafka DLQ writer", zap.Error(err))
 		}

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net"
 	"net/http"
-	"sync"
 	"time"
 
 	"go.uber.org/zap"
@@ -21,9 +20,9 @@ import (
 type API struct {
 	httpServer *http.Server
 	grpcServer *grpc.Server
-	grpcAddr string
-	logger *zap.Logger
-	cleanup *server.Lifecycle
+	grpcAddr   string
+	logger     *zap.Logger
+	cleanup    *server.Lifecycle
 }
 
 // Hàm khởi tạo
@@ -34,21 +33,22 @@ func NewAPI(
 	grpcServer *grpc.Server,
 	cleanup *server.Lifecycle,
 ) *API {
-	
-	return &API {
+
+	return &API{
 		httpServer: infraServer.NewHTTPServer(
 			cfg.Http,
 			httpHandler,
 		),
 		grpcServer: grpcServer,
-		grpcAddr: cfg.GRPC.Address,
-		logger: logger,
-		cleanup: cleanup,
+		grpcAddr:   cfg.GRPC.Address,
+		logger:     logger,
+		cleanup:    cleanup,
 	}
 }
 
 // Khởi chạy lắng nghe dựa trên các Address
-func(a *API) Run(ctx context.Context, timeout time.Duration) error {
+func (a *API) Run(ctx context.Context, timeout time.Duration) error {
+	// Mở cổng TRƯỚC khi chạy: cổng bị chiếm thì báo lỗi ngay.
 	httpListener, err := net.Listen("tcp", a.httpServer.Addr)
 	if err != nil {
 		return fmt.Errorf("listen HTTP: %w", err)
@@ -60,60 +60,39 @@ func(a *API) Run(ctx context.Context, timeout time.Duration) error {
 		return fmt.Errorf("listen gRPC: %w", err)
 	}
 
-	errCh := make(chan error, 2)
-	var wg sync.WaitGroup
-	wg.Add(2)
+	lc := server.NewLifecycle()
+	lc.Add(server.Component{
+		Name: "http",
+		Run: func(ctx context.Context) error {
+			if err := a.httpServer.Serve(httpListener); !errors.Is(err, http.ErrServerClosed) {
+				return err
+			}
+			return nil
+		},
+		Stop: func(ctx context.Context) error {
+			if err := a.httpServer.Shutdown(ctx); err != nil {
+				_ = a.httpServer.Close() // hết hạn thì buộc phải đóng
+				return err
+			}
+			return nil
+		},
+	})
+	lc.Add(server.Component{
+		Name: "grpc",
+		Run: func(ctx context.Context) error {
+			return a.grpcServer.Serve(grpcListener)
+		},
+		Stop: func(ctx context.Context) error {
+			done := make(chan struct{})
+			go func() { a.grpcServer.GracefulStop(); close(done) }()
+			select {
+			case <-done:
+			case <-ctx.Done():
+				a.grpcServer.Stop() // hết hạn thì buộc phải đóng
+			}
+			return nil
+		},
+	})
 
-	go func(){
-		defer wg.Done()
-		errCh <- a.httpServer.Serve(httpListener)
-	}()
-
-	go func() {
-		defer wg.Done()
-		errCh <- a.grpcServer.Serve(grpcListener)
-	}()
-
-	var runErr error
-	select {
-	case <- ctx.Done():
-	case err := <- errCh:
-		if err != nil && !errors.Is(err, http.ErrServerClosed){
-			runErr = err
-		}
-		
-	}
-
-	// Không dùng lại ctx đã bị cancel để graceful shutdown
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), timeout)
-	defer cancel()
-
-	if err := a.httpServer.Shutdown(shutdownCtx); err != nil {
-		a.logger.Error("HTTP shutdown failed", zap.Error(err))
-		_ = a.httpServer.Close()
-	}
-
-	grpcDone := make(chan struct{})
-	go func(){
-		a.grpcServer.GetServiceInfo()
-		close(grpcDone)
-	}()
-
-	done := make(chan struct{})
-	go func() {a.grpcServer.GracefulStop(); close(done)}()
-
-	select {
-	case <- done:
-	case <- shutdownCtx.Done():
-		a.grpcServer.Stop()
-		<-grpcDone
-	}
-
-	wg.Wait()
-
-	if err := a.cleanup.Close(); err != nil {
-		a.logger.Error("cleanup failed", zap.Error(err))
-	}
-
-	return runErr
+	return lc.Run(ctx, timeout)
 }

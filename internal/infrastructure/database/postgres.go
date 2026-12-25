@@ -3,6 +3,7 @@ package database
 import (
 	"context"
 	"fmt"
+	"strconv"
 
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/config"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -20,6 +21,14 @@ func NewPostgresDB(
 	poolConfig, err := pgxpool.ParseConfig(cfg.DSN) // Thực hiên phân tích DSN để tạo cấu hình kết nối
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse DSN: %w", err)
+	}
+
+	// Tự hủy truy vấn chạy quá lâu
+	if cfg.QueryTimeout > 0 {
+		if poolConfig.ConnConfig.RuntimeParams == nil {
+			poolConfig.ConnConfig.RuntimeParams = map[string]string{}
+		}
+		poolConfig.ConnConfig.RuntimeParams["statement_timeout"] = strconv.FormatInt(cfg.QueryTimeout.Microseconds(), 10)
 	}
 
 	// Cấu hình các tham số kết nối từ cấu hình

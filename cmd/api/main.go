@@ -31,7 +31,7 @@ func run() error {
 		return err
 	}
 
-	logger, err := logger.New(cfg.App.Environment)
+	logger, err := logger.New(cfg.Log, cfg.App.Environment)
 	if err != nil {
 		return err
 	}
@@ -61,17 +61,17 @@ func run() error {
 
 func loadConfig() (*config.Config, error) {
 	// Cho phép thiếu .env vì production thường truyền biến môi trường từ bên ngoài.
-    // Tuy nhiên, các lỗi khác (ví dụ .env sai cú pháp) cần được báo rõ.
-    if err := godotenv.Load(".env"); err != nil && !errors.Is(err, os.ErrNotExist) {
-        return nil, fmt.Errorf("load .env: %w", err)
-    }
+	// Tuy nhiên, các lỗi khác (ví dụ .env sai cú pháp) cần được báo rõ.
+	if err := godotenv.Load(".env"); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return nil, fmt.Errorf("load .env: %w", err)
+	}
 
 	configPath := os.Getenv("CONFIG_PATH")
 	if configPath == "" {
 		configPath = filepath.Join("configs", "local.yaml")
 	}
 
-	 // LoadConfig tiếp tục áp dụng thứ tự: mặc định → YAML → biến môi trường.
+	// LoadConfig tiếp tục áp dụng thứ tự: mặc định → YAML → biến môi trường.
 	cfg, err := config.LoadConfig(configPath)
 	if err != nil {
 		return nil, fmt.Errorf("load config from %q: %w", configPath, err)

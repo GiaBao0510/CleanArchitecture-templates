@@ -43,12 +43,22 @@ func Map(err error) error {
 			err.Error(),
 		)
 
-	case apperror.Conflict:
+	case apperror.Unauthenticated:
 		return status.Error(
-			codes.AlreadyExists,
+			codes.Unauthenticated,
 			err.Error(),
 		)
-		
+	case apperror.PermissionDenied:
+		return status.Error(
+			codes.PermissionDenied,
+			err.Error(),
+		)
+	case apperror.ResourceExhausted:
+		return status.Error(
+			codes.ResourceExhausted,
+			err.Error(),
+		)
+
 	default:
 		//Trả về lỗi liên quan chung chung. Không hiển thị chi tiết
 		return status.Error(

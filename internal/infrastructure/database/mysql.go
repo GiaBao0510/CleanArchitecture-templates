@@ -6,14 +6,26 @@ import (
 	"fmt"
 
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/config"
-	_ "github.com/go-sql-driver/mysql"
+	mysqldriver "github.com/go-sql-driver/mysql"
 )
 
 func NewMySQLDB(
 	ctx context.Context,
 	cfg *config.DatabaseConfig,
 ) (*sql.DB, error) {
-	db, err := sql.Open("mysql", cfg.DSN)
+
+	dsnCfg, err := mysqldriver.ParseDSN(cfg.DSN)
+	if cfg.QueryTimeout > 0 {
+		if dsnCfg.ReadTimeout == 0 {
+			dsnCfg.ReadTimeout = cfg.QueryTimeout
+		}
+		if dsnCfg.WriteTimeout == 0 {
+			dsnCfg.WriteTimeout = cfg.QueryTimeout
+		}
+	}
+	connector, err := mysqldriver.NewConnector(dsnCfg)
+
+	db := sql.OpenDB(connector)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open MySQL connection: %w", err)
 	}

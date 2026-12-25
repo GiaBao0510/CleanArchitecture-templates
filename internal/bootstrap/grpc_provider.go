@@ -2,14 +2,14 @@ package bootstrap
 
 import (
 	grpcServer "github.com/GiaBao0510/CleanArchitecture-templates/internal/infrastructure/server"
-	
-	userGRPC "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/grpc/user"
-	orderGRPC"github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/grpc/order"
+
+	orderGRPC "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/grpc/order"
 	productGRPC "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/grpc/product"
-	
-	userV1 "github.com/GiaBao0510/CleanArchitecture-templates/gen/proto/user/v1"
+	userGRPC "github.com/GiaBao0510/CleanArchitecture-templates/internal/adapter/delivery/grpc/user"
+
 	orderV1 "github.com/GiaBao0510/CleanArchitecture-templates/gen/proto/order/v1"
 	productV1 "github.com/GiaBao0510/CleanArchitecture-templates/gen/proto/product/v1"
+	userV1 "github.com/GiaBao0510/CleanArchitecture-templates/gen/proto/user/v1"
 	"google.golang.org/grpc"
 )
 

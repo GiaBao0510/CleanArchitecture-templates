@@ -22,7 +22,7 @@ func NewOrderRepository(pool *pgxpool.Pool) *OrderRepository {
 
 func (r *OrderRepository) Create(ctx context.Context, u *domain.Order) error {
 
-	return mapError(r.q.CreateOrder(ctx, queries.CreateOrderParams{
+	return mapError(queriesFor(ctx, r.q).CreateOrder(ctx, queries.CreateOrderParams{
 		ID: toPostgresUUID(u.ID), Quantity: int32(u.Quantity), Total: u.Total,
 		CreatedAt: toPgtypTimestamptz(u.CreatedAt),
 		UpdatedAt: toPgtypTimestamptz(u.UpdatedAt),
@@ -35,7 +35,7 @@ func (r *OrderRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.Or
 	pgID := toPostgresUUID(id)
 
 	// Fetch the Order from the database using the generated SQL query
-	row, err := r.q.GetOrderByID(ctx, pgID)
+	row, err := queriesFor(ctx, r.q).GetOrderByID(ctx, pgID)
 	if err != nil {
 		return nil, mapError(err)
 	}
@@ -56,7 +56,7 @@ func (r *OrderRepository) GetByID(ctx context.Context, id uuid.UUID) (*domain.Or
 }
 
 func (r *OrderRepository) List(ctx context.Context, limit, offset int32) ([]*domain.Order, error) {
-	rows, err := r.q.ListOrders(ctx, queries.ListOrdersParams{
+	rows, err := queriesFor(ctx, r.q).ListOrders(ctx, queries.ListOrdersParams{
 		Limit:  limit,
 		Offset: offset,
 	})
@@ -81,7 +81,7 @@ func (r *OrderRepository) List(ctx context.Context, limit, offset int32) ([]*dom
 func (r *OrderRepository) Update(ctx context.Context, u *domain.Order) error {
 	id := toPostgresUUID(u.ID)
 
-	n, err := r.q.UpdateOrder(ctx, queries.UpdateOrderParams{
+	n, err := queriesFor(ctx, r.q).UpdateOrder(ctx, queries.UpdateOrderParams{
 		ID:        id,
 		Quantity:  int32(u.Quantity),
 		Total:     u.Total,
@@ -102,7 +102,7 @@ func (r *OrderRepository) Update(ctx context.Context, u *domain.Order) error {
 func (r *OrderRepository) Delete(ctx context.Context, id uuid.UUID) error {
 	pgID := toPostgresUUID(id)
 
-	n, err := r.q.DeleteOrder(ctx, pgID)
+	n, err := queriesFor(ctx, r.q).DeleteOrder(ctx, pgID)
 	if err != nil {
 		return mapError(err)
 	}

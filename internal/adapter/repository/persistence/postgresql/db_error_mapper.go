@@ -9,8 +9,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	repoerr "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/repoerr" 
 	domainErr "github.com/GiaBao0510/CleanArchitecture-templates/internal/domain/shared"
+	repoerr "github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/repoerr"
 )
 
 // mapError chuyển lỗi của PostgreSQL/pgx thành lỗi domain.
@@ -65,6 +65,10 @@ func mapError(err error) error {
 		// Giao dịch bị hủy, caller có thể thử lại.
 		case pgerrcode.SerializationFailure, pgerrcode.DeadlockDetected:
 			return fmt.Errorf("%w: %w", domainErr.ErrConflict, err)
+
+		// 57014: query_canceled, xảy ra khi vượt statement_timeout
+		case pgerrcode.QueryCanceled:
+			return fmt.Errorf("%w: %w", repoerr.ErrTimeout, err)
 		}
 	}
 

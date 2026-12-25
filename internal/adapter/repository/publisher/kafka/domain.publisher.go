@@ -9,6 +9,11 @@ import (
 	"github.com/segmentio/kafka-go"
 )
 
+// Interface này thực chất dùng để test mà không cần Kafka
+type MessagerWriter interface{
+	WriteMessages(ctx context.Context, msgs ...kafka.Message) error
+}
+
 // DomainEventPublisher gửi event có snapshot kiểu T lên Kafka.
 type DomainEventPublisher[T any] struct {
 	write *kafka.Writer

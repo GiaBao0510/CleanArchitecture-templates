@@ -2,20 +2,20 @@ package order
 
 import (
 	"context"
+
 	"github.com/GiaBao0510/CleanArchitecture-templates/internal/usecase/shared/apperror"
+	"github.com/GiaBao0510/CleanArchitecture-templates/pkg/utils"
 )
 
 func (s *Service) List(ctx context.Context, req ListOrderRequest) (ListOrderResponse, error) {
-	if req.Limit <= 0 { req.Limit = 10 }
-	if req.Limit > 100 { req.Limit = 100 }
-	if req.Offset < 0 { req.Offset = 0 }
+	req.Limit, req.Offset = utils.NormalizePage(req.Limit, req.Offset, 10, 100)
 
 	items, err := s.repo.List(ctx, req.Limit, req.Offset)
 	if err != nil {
 		return ListOrderResponse{}, apperror.From(err) // lỗi được phân loại Kind
 	}
 
-	out := ListOrderResponse{Limit: req.Limit, Offset: req.Offset, Items: make([]OrderResponse,0 , len(items))}
+	out := ListOrderResponse{Limit: req.Limit, Offset: req.Offset, Items: make([]OrderResponse, 0, len(items))}
 	for _, it := range items {
 		out.Items = append(out.Items, toOutput(it))
 	}

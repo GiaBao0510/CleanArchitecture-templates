@@ -101,7 +101,7 @@ type GRPCconfig struct {
 type KafkaConfig struct {
 	Brokers       []string    `yaml:"brokers"`         // Danh sách các broker của Kafka (ví dụ: ["localhost:9092", "localhost:9093"])
 	ClientID      string      `yaml:"client_id"`       // ID của client Kafka (ví dụ: "my-kafka-client")
-	Topics        KafkaTopics `yaml:"topics"`           // Tên topic cho người dùng (ví dụ: "user-topic")
+	Topics        KafkaTopics `yaml:"topics"`          // Tên topic cho người dùng (ví dụ: "user-topic")
 	DLQTopic      string      `yaml:"dlq_topic"`       // Tên topic cho Dead Letter Queue (ví dụ: "dlq-topic")
 	WorkerGroupID string      `yaml:"worker_group_id"` // Tên nhóm worker (ví dụ: "worker-group")
 
@@ -116,7 +116,7 @@ type KafkaTopics struct {
 	User    string `yaml:"user"`    // ví dụ: "user.events"
 	Order   string `yaml:"order"`   // ví dụ: "order.events"
 	Product string `yaml:"product"` // ví dụ: "product.events"
-	DLQ     string `yaml:"dlq"`     // Dead Letter Queue 
+	DLQ     string `yaml:"dlq"`     // Dead Letter Queue
 }
 
 // Domain trả về các topic nghiệp vụ mà worker phải đọc
@@ -169,6 +169,7 @@ type AuthConfig struct {
 	Issuer             string        `yaml:"issuer"`            // Tên nhà phát hành token JWT
 	AccessTokenExpiry  time.Duration `yaml:"access_token_ttl"`  // Th
 	RefreshTokenExpiry time.Duration `yaml:"refresh_token_ttl"` // Thời gian hết hạn của token làm mới
+	Enabled            bool          `yaml:"enabled"`
 }
 
 type RateLimitConfig struct {
